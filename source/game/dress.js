@@ -15,8 +15,8 @@ function roomUI(tab){const was=studio;studio=tab;$('dress').hidden=false;$('titl
 function closeRoom(){studio=-1;okDone();$('dress').hidden=true;$('title').hidden=false;view.snap2=1;if(me){act(me.u);me.pt=0}}
 const okDone=()=>{OPT.name=okName($('dname').value)||OPT.name;keep();paintTag()};
 // where the camera stands in the room: how tall a piece of the wizard it must hold, and how high that is
-function roomCam(dt){const tall=innerWidth/innerHeight<1.05,m=me.q,F=[[1.76,.80],[1.78,.92],[1.05,2.35],[1.05,2.35],[1.86,1.12],[1.45,.86]][studio],hat=OPT.look[9];if(!sDrag){sYaw+=sVel*dt;sVel*=exp(-3*dt)}
-  let[y,h]=F;if(studio==4&&(hat==1||hat==5))h=1.45;if(studio==1)h=1.12;const face=studio==3?PI:0,a=sYaw+face+(studio==5?.15:studio==1?.75:0),g=view.rm||=[y,h,a];g[0]=damp(g[0],y,7,dt);g[1]=damp(g[1],h,7,dt);g[2]=damp(g[2],a,sDrag?30:7,dt);
+function roomCam(dt){const tall=innerWidth/innerHeight<1.05,m=me.q,F=[[1.90,.62],[1.88,.78],[1.05,2.35],[1.05,2.35],[1.98,.98],[1.45,.86]][studio],hat=OPT.look[9];if(!sDrag){sYaw+=sVel*dt;sVel*=exp(-3*dt)}
+  let[y,h]=F;if(studio==4&&(hat==1||hat==5))h=1.45;if(studio==1)h=.96;const face=studio==3?PI:0,a=sYaw+face+(studio==5?.15:studio==1?.75:0),g=view.rm||=[y,h,a];g[0]=damp(g[0],y,7,dt);g[1]=damp(g[1],h,7,dt);g[2]=damp(g[2],a,sDrag?30:7,dt);
   const r=4.4,free=tall?$('dsheet').offsetTop/innerHeight:1,top=66/innerHeight,band=max(.25,free-top),H=g[1]/band*(tall?1.0:1.12),off=(.5-(top+free)/2)*H,asp=innerWidth/innerHeight,sx=tall?0:-H*asp*.25;
   const R=[cos(g[2]),0,sin(g[2])],D=[sin(g[2]),0,-cos(g[2])],w=studio==5?L3(on(me.u,'ar2',[.348,.725,-.08])):0,c=w?[view.wx=damp(view.wx??w[0],w[0],9,dt),(view.wy=damp(view.wy??w[1],w[1],9,dt))-off,view.wz=damp(view.wz??w[2],w[2],9,dt)]:[m[0],FL+g[0]-off,m[2]],s=add(c,R,sx);return{E:add(s,D,r),T:s,ty:H/2/r}}
 {const s=$('dview');s.onpointerdown=e=>{sDrag={x:e.clientX,id:e.pointerId};sVel=0;s.setPointerCapture?.(e.pointerId)};s.onpointermove=e=>{if(!sDrag||sDrag.id!=e.pointerId)return;const d=(e.clientX-sDrag.x)*.011;sDrag.x=e.clientX;sYaw+=d;sVel=d*50};s.onpointerup=s.onpointercancel=()=>{sDrag=null}}

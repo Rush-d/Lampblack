@@ -2,7 +2,7 @@
 import base64, os
 H = os.path.dirname(os.path.abspath(__file__))
 R = lambda n: open(os.path.join(H, 'game', n), encoding='utf-8').read()
-JS = ['kit1.js', 'land.js', 'kit2.js', 'models.js', 'inkfolk.js', 'creatures.js', 'cast2.js', 'noise.js', 'game.js', 'spells.js', 'phys.js', 'rig.js', 'magic.js', 'strike.js', 'fire.js', 'mages.js', 'castle.js', 'duel.js', 'arts.js', 'wear.js', 'net.js', 'sound2.js', 'main.js', 'ui5.js', 'dress.js', 'boot5.js']
+JS = ['kit1.js', 'land.js', 'kit2.js', 'models.js', 'inkfolk.js', 'creatures.js', 'cast2.js', 'noise.js', 'tailor.js', 'game.js', 'spells.js', 'phys.js', 'rig.js', 'magic.js', 'strike.js', 'fire.js', 'mages.js', 'castle.js', 'duel.js', 'arts.js', 'wear.js', 'net.js', 'sound2.js', 'main.js', 'ui5.js', 'dress.js', 'boot5.js']
 FONTS = [('Goth', 'grenze-gotisch', 600), ('Sans', 'alegreya-sans', 500), ('Sans', 'alegreya-sans', 800)]
 B = lambda n: base64.b64encode(open(os.path.join(H, 'fonts', n), 'rb').read()).decode()
 p = R('page.html')

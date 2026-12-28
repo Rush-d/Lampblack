@@ -4,7 +4,7 @@
    The host keeps the score when two beams meet, and when two shots touch.
    ===================================================================== */
 KNOW.rival={id:'rival',n:'Rival',hp:150,c:[1,1,1],k:0,S:1,sp:5,atk:[],rest:[1,1]};wear('mage',LOOK0);wear('rival',[2,2,5,4,2,1,2,3,4,0,4,1]);
-const NAP='lampblack-duel-',VER=5,SITE='https://rush-d.github.io/Lampblack/';let peer=null;
+const NAP='lampblack-duel-',VER=6,SITE='https://rush-d.github.io/Lampblack/';let peer=null;
 // signalling: PeerJS only introduces the two phones. After that they talk directly, or through its relay when a network will not allow it
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
 const inClaude=()=>/claude/i.test(location.hostname)||window.top!==window&&/claude/i.test(document.referrer||'');
@@ -14,7 +14,7 @@ const seat=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem('lb
 const OUT=new Set(['hi','go','en','p','aw','bk','by','m2','full','vr']);
 function stepNet(f,dt){f.t+=dt;f.hit=damp(f.hit,0,9,dt);f.shh=damp(f.shh||0,0,4,dt);f.u.hurt=damp(f.u.hurt,0,12,dt);f.roll=max(0,(f.roll||0)-dt);
   const s=f.net;s.a+=dt;if(S.cin&&S.cin.f==f){}else if(f.hp>0){const a=min(.16,s.a),g=add(s.q,s.v,a);if(g[1]<FL)g[1]=FL;g[0]=clamp(g[0],-HX,HX);f.q=mixV(f.q,g,dist(f.q,g)>4?1:1-exp(-17*dt));f.v=s.v;f.yaw=turn(f.yaw,s.y,16,dt)}else{f.v[1]-=21*dt;f.q=add(f.q,f.v,dt);if(f.q[1]<FL){f.q[1]=FL;f.v=[0,0,0];if(f.pn!='down')pose(f,'down',99,200,.8)}}
-  f.fl=FL;if(f.wl){f.wl.y=damp(f.wl.y,1,11,dt);f.wl.sh=damp(f.wl.sh,0,8,dt)}stepBlades(f,dt);stepLash(f,dt);stepBeam(f,dt);if(f.pt&&T>f.pt){f.pt=0;if(f.hp>0)act(f.u)}bodyF(f,dt)}
+  f.fl=FL;if(f.wl){f.wl.y=damp(f.wl.y,1,11,dt);f.wl.sh=damp(f.wl.sh,0,8,dt)}stepBeam(f,dt);if(f.pt&&T>f.pt){f.pt=0;if(f.hp>0)act(f.u)}bodyF(f,dt)}
 
 /* ---------- the wire ---------- */
 function wire(host,code,k){const F_=()=>{const f=foes[0];return f?.net?f:null},sh_=id=>shots.find(s=>s.id==id),N3=v=>Array.isArray(v)&&v.length==3&&v.every(Number.isFinite),NX=x=>clamp(+x||0,-6,6);
@@ -46,14 +46,14 @@ function wire(host,code,k){const F_=()=>{const f=foes[0];return f?.net?f:null},s
     s([q,v,y,hp,bal,op,g,dn,sh,wh]){const f=F_();if(!f||!N3(q)||!N3(v))return;Object.assign(f.net,{q,v,y:+y||0,a:0});if(f.hp>0)f.hp=max(1,+hp||1);f.bal=+bal||0;f.open=op?1.2:0;f.sh=clamp(+sh||0,0,1);if(f.wl){if(!wh)f.wlx=(f.wlx||0)+1;else{f.wlx=0;f.wl.hp=wh}}if(!g&&f.guard>0&&f.pn=='guard'){act(f.u);f.pt=0}if(g&&!(f.guard>0)){pose(f,'guard',9,700);SND('shield',.5)}f.guard=g?1:0;if(dn&&f.pn!='down')pose(f,'down',.6,240,.8)},
     t([n,x,id]){const f=live();if(f)tapBy(f,clamp(n|0,0,3),NX(x),String(id))},
     c([k,x,id]){const f=live();if(!f||!Object.hasOwn(SPL,k))return;S.warn={k,t:0,w:k=='lance'?.42:.5,f};castBy(f,k,NX(x),String(id));if(k=='lance'&&f.bm)f.bm.x=me.q[0]},
-    b([i,x,id]){const f=live();if(f)throwBlade(f,clamp(i|0,0,4),NX(x),String(id))},lx(){const f=F_();if(f)dropArts(f)},lc(){const f=F_();if(f&&me.ls)caughtBy(me,f)},
+    hs([k,x,id]){const f=live();if(f&&Object.hasOwn(HEFT,k))letFly(f,k,NX(x),String(id))},lx(){const f=F_();if(f)dropArts(f)},
     wc(){const f=live();if(f)castBy(f,'wall',0)},wl(x){const f=live();if(f&&f.wl)launchWall(f,NX(x))},wd(){const f=F_();if(f?.wl)dropWall(f)},
     r([x,z]){const f=F_();if(!f)return;f.roll=.42;f.rd=[+x||0,0,+z||0];pose(f,'roll',.30,900,.8);sfx.whoosh(.6);dusty(W3(f.q),3,.4,2)},
-    x([id,how,p,v,n]){const s=sh_(id),f=F_();if(!s||!f)return;if(how=='ref'){if(!N3(p)||!N3(v))return;s.p=p;turnBack(s,f);s.v=v;s.sp=len(v);s.n=n|0;s.past=0;s.b=p.slice();bounce(s,f)}else{if(how=='blk'){f.shh=1;f.shd=[0,0,-sign(f.z0)];sfx.ward()}if(how=='hit'){f.u.hurt=1;reel(f.u,V3([0,0,sign(f.z0)]),.8);combo();focus_(s.dmg*.016)}endShot(s)}},
+    x([id,how,p,v,n]){const s=sh_(id),f=F_();if(!s||!f)return;if(how=='ref'){if(!N3(p)||!N3(v))return;s.p=p;turnBack(s,f);s.F=0;s.v=v;s.sp=len(v);s.n=n|0;s.past=0;s.b=p.slice();bounce(s,f)}else{if(how=='blk'){f.shh=1;f.shd=[0,0,-sign(f.z0)];sfx.ward();if(s.sh){s.x=1;turned(s,f,[0,0,sign(f.z0)]);return}}if(how=='hit'){f.u.hurt=1;reel(f.u,V3([0,0,sign(f.z0)]),.8);combo();focus_(s.dmg*.016);if(s.sh){s.x=1;strike_(s,f,[0,0,sign(f.z0)],W3(s.F?chest(f):s.p));return}}endShot(s)}},
     cx([a,b]){const p=sh_(a),q=sh_(b);if(p&&q)clashShots(p,q)},
     cs(){const f=F_();if(!f)return;for(const o of[me,f])if(!o.bm)o.bm={t:.42,ch:.42,d:1.25,x:other(o).q[0],on:1,tk:0,pw:1};S.cl={c:0,t:0,v:0};clashIn()},cl(v){if(S.cl)S.cl.c=clamp(-(+v||0),-1,1)},m(){if(S.cl){S.cl.v-=.085}},ce(w){if(S.cl||me.bm)clashEnd(w?0:1)},mi(){const f=F_();if(f&&me.bm){f.mir=1;mirrorOn(f,me)}},
-    h([d,k]){const f=F_();if(!f)return;if(d>=3)num(add(W3(chest(f)),[0,.8,0]),d|0,d>=16);f.u.hurt=1;if(k=='wyrm'||k=='lash'||k=='slab'||k=='needle'||k=='clash')pose(f,'fly',.42,300)},
-    d(){const f=F_();if(!f)return;if(NET.over){if(me.hp<=0&&!NET.tie){NET.tie=1;NET.sc[1]--;say('Both down')}return}NET.over=1;NET.sc[0]++;say('Your round');f.hp=0;f.st='dead';f.t=0;f.tk=f.bm=f.stl=f.bl=f.ls=null;f.v=[0,6,sign(f.z0)*4];pose(f,'air',.6,200);kick(1);sfx.slam(.8);burstS(W3(chest(f)),1.0,1);S.done=T;round_()},
+    h([d,k]){const f=F_();if(!f)return;if(d>=3)num(add(W3(chest(f)),[0,.8,0]),d|0,d>=16);f.u.hurt=1;if(k=='spear')pose(f,'yank',.55,520);else if(k=='sword')pose(f,'crush',.75,700);else if(k=='comet'||k=='slab'||k=='needle'||k=='clash')pose(f,'fly',.42,300)},
+    d(){const f=F_();if(!f)return;if(NET.over){if(me.hp<=0&&!NET.tie){NET.tie=1;NET.sc[1]--;say('Both down')}return}NET.over=1;NET.sc[0]++;say('Your round');f.hp=0;f.st='dead';f.t=0;f.tk=f.bm=f.stl=f.hv=null;f.v=[0,6,sign(f.z0)*4];pose(f,'air',.6,200);kick(1);sfx.slam(.8);burstS(W3(chest(f)),1.0,1);S.done=T;round_()},
     m2(){NET.them=1;set($('et'),'Your rival wants another');tryAgain()}};
   const hear=c=>c.on('data',m=>{if(NET!==me_||c!==NET.c&&c!==NET.f||!Array.isArray(m)||!Object.hasOwn(H,m[0]))return;seen=performance.now();if(NET.hold=='re'&&m[0]!='hi'&&m[0]!='go'&&m[0]!='en')return;if(m[0]=='s'){if(!(m[3]>last))return;last=m[3]}if(!OUT.has(m[0])&&m[2]!==NET.rn)return;try{H[m[0]](m[1]??0,m[2])}catch(e){console.warn('net',m[0],e.message)}});
   return NET}

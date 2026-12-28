@@ -6,7 +6,76 @@ const pile=(CAP_,STEM,SKIRT,seed)=>{const R=rng(seed),L=[];for(let i=0;i<CAP_+ST
 const PILE=[1,2,3].map(s=>pile(LOW?7:9,0,0,s*77)),PILEB=[pile(LOW?12:16,4,LOW?6:8,5)];let bil=[];
 const palB=c=>typeof c=='number'?c:c[2]>max(c[0],c[1])*1.05?(c[0]>c[1]*1.02?2:1):c[1]>c[0]*1.1?3:c[1]>c[0]*.72?4:0;
 function billow(p,R,c=FIRE,big=false,o={}){const mine=bil.filter(b=>b.big==big),cap=big?1:LOW?3:4;if(mine.length>=cap){const old=mine.reduce((a,b)=>a.t/a.d>b.t/b.d?a:b);bil.splice(bil.indexOf(old),1)}bil.push({p:p.slice(),R,k:palB(c),big,t:.045,d:o.d||(big?2.5:.78),up:o.up??(big?R*1.15:R*.5),L:big?PILEB[0]:pick(PILE),g:ground(p[0],p[2])})}
-function drawFire(){for(const b of bil){const k=b.t/b.d,g=1-exp(-b.t*(b.big?6.5:17)),R=b.R*(g+k*.18),H=b.up*(1-exp(-b.t*(b.big?1.5:3.2)));for(const[a,s]of b.L)I('billow',b.p,R*(b.big?1:sqrt(max(0,1-ss(.45,1,k)))),a,s,s[3],[H,k*(b.big?4.9:3.0),b.k,b.g]);lamp(add(b.p,[0,H,0]),b.R*5+3,mul(PALC[b.k],3.4*max(0,1-k*1.8)))}}
+/* ---- fire, drawn as light and soot and not as a ball. One sheet for each tongue of it, torn by the same noise ----
+   iA (place, size) iB (which way it streams, how much) iC (colour, heat) iM (age, seed, soot, strength) */
+const FBN=230,fbA=new Float32Array(FBN*16);let fbL=[],fbN=0;
+const fireQ=(p,R,k,age=0,o={})=>{if(fbL.length>=FBN||R<.01)return;const c=o.c||VC[k]||VC[0],d=o.v||[0,1,0];fbL.push([p[0],p[1],p[2],R,d[0],d[1],d[2],o.st||0,c[0],c[1],c[2],o.h??1,age,o.s??.37,o.soot??(k==5?1:0),o.a??1])};
+const packFire=()=>{const E=view.E;fbL.sort((a,b)=>hypot(b[0]-E[0],b[1]-E[1],b[2]-E[2])-hypot(a[0]-E[0],a[1]-E[1],a[2]-E[2]));fbN=fbL.length;for(let i=0;i<fbN;i++)fbA.set(fbL[i],i*16);fbL=[]};
+const LOBE=Array.from({length:14},(_,i)=>{const y=1-(i+.5)/14*1.55,a=i*2.39996,r=sqrt(max(0,1-y*y));return[cos(a)*r,y,sin(a)*r,md(i*.618,1)]});
+function drawFire(){for(const b of bil){const k=b.t/b.d,n=b.big?14:7,g=1-exp(-b.t*(b.big?7:15)),up=b.up*(1-exp(-b.t*(b.big?1.3:2.4)));if(k<.30)fireQ(add(b.p,[0,up*.4,0]),b.R*(.75+.9*g),b.k,k*.8,{h:1.5*(1-k*2.6),s:.11,a:1-k*3.2});
+    for(let i=0;i<n;i++){const[x,y,z,s]=LOBE[i],l=.62+.55*s,a=min(1,k*(1.05+.5*s)),R=b.R*(b.big?.62:.56)*(.55+.60*g+.35*k)*(.8+.5*s),q=add(b.p,[x*b.R*l*g,y*b.R*l*g*.85+up*(.5+.8*s),z*b.R*l*g]);if(a<1)fireQ(q,R,b.k,a,{v:[x*.5,1,z*.5],st:.25,h:1.15-.25*s,s})}
+    lamp(add(b.p,[0,up,0]),b.R*5+3,mul(PALC[b.k],3.4*max(0,1-k*1.8)))}}
+SH.fire={attr:[['iA','vec4',1],['iB','vec4',1],['iC','vec4',1],['iM','vec4',1]],vary:[['vQ','vec4'],['vC','vec4'],['vM','vec4'],['vP','vec3']],tex:['tN'],blend:1,strip:1,vs:`
+void main_(){
+  vec2 q=vec2(f_(VID&1)*2.-1.,f_(VID/2)*2.-1.);
+  vec3 r=normalize(U.rt.xyz);
+  vec3 u=normalize(U.up.xyz);
+  // the sheet is turned so that it streams the way the fire does, as seen from here
+  vec2 d=vec2(dot(iB.xyz,r),dot(iB.xyz,u));
+  float l=length(d);
+  d=mix(vec2(0.,1.),d/max(l,.001),step(.02,l));
+  float st=iB.w*min(l*1.4,1.);
+  vec2 o=vec2(q.x*1.45,q.y*(1.45+st*.95)+st*.80);
+  vec2 s=vec2(o.x*d.y+o.y*d.x,-o.x*d.x+o.y*d.y);
+  vec3 P=iA.xyz+(r*s.x+u*s.y)*iA.w;
+  vQ=vec4(o,st,iB.w);
+  vC=iC;
+  vM=iM;
+  vP=P;
+  POS=U.vp*vec4(P,1.);
+}`,fs:COMMON+`
+void main_(){
+  vec2 q=vQ.xy;
+  float st=vQ.z;
+  float age=vM.x;
+  float seed=vM.y;
+  float t=U.cam.w;
+  // the head is round, the rest of it narrows as it streams away
+  float y=max(q.y,0.);
+  float w=mix(1.,1.-.62*ss(.0,2.4*max(st,.001),y),step(.02,st));
+  vec2 p=vec2(q.x/max(w,.2),mix(q.y,q.y/(1.+st*1.35),step(0.,q.y)));
+  float r=length(p);
+  vec2 fl=vec2(0.,-t*(.38+.75*st)-age*.55);
+  vec4 n1=S(tN,q*.155+vec2(seed*7.3,seed*3.1)+fl*.42);
+  vec4 n2=S(tN,q*.36+vec2(n1.x-.5,n1.y-.5)*.32+vec2(seed*2.7,seed*9.7)+fl);
+  vec4 n3=S(tN,q*.85+vec2(n2.x-.5,n2.y-.5)*.24+fl*1.9);
+  float n=n1.w*.50+n2.w*.34+n3.w*.20-.52;
+  float sharp=mix(.85,1.75,ss(.0,1.,r));
+  float body=1.02-r+n*sharp*(.75+.55*st);
+  float eat=age*age*1.05+.12*age;
+  float d=body-eat;
+  float al=ss(.0,.20+.24*age,d);
+  if(al<.004){ discard; }
+  float heat=vC.w*(1.-ss(.05,.78,age))*(1.-vM.z);
+  float T_=(d*1.35+n*.85+.10)*heat;
+  vec3 c=vC.xyz;
+  float top=max(c.x,max(c.y,c.z));
+  vec3 hue=c/max(top,.01);
+  // soot, lit by the mist from above and by its own fire from within
+  float lit=clamp(.5+.5*(q.y*.55+q.x*.25)+n*1.6,0.,1.);
+  vec3 soot=mix(vec3(.010,.011,.013),mix(vec3(.085,.105,.115),vec3(.20,.21,.20),vM.z),lit)*(1.-.45*min(U.misc.w,1.));
+  soot+=hue*.10*heat*(1.-lit);
+  vec3 col=mix(soot,hue*vec3(.42,.30,.42)*.55,ss(.06,.22,T_));
+  col=mix(col,hue*1.15,ss(.20,.52,T_));
+  col=mix(col,hue*1.9+vec3(.16,.13,.07),ss(.52,.95,T_));
+  col=mix(col,vec3(3.,2.8,2.3),ss(1.02,1.62,T_));
+  float hot=ss(.18,.50,T_);
+  al*=mix(mix(.80,.62,vM.z)*(1.-ss(.55,1.,age)),1.,hot)*vM.w;
+  // what is close to the eye thins out
+  al*=ss(.7,2.2,length(U.cam.xyz-vP));
+  vec3 g=mix(tone(col),glo(col),hot);
+  OUT=vec4(g*al+hue*(1.-al)*0.,al);
+}`};
 SH.billow={...SH.solid,tex:[],vary:[['vW','vec3'],['vN','vec3'],['vQ','vec3'],['vK','vec4'],['vG','vec4'],['vU','vec3']],vs:`
 float h3(vec3 p){ vec3 q=fract(p*.3183099+.1)*17.; return fract(q.x*q.y*q.z*(q.x+q.y+q.z)); }
 float n3(vec3 x){ vec3 i=floor(x); vec3 f=x-i; f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z); }

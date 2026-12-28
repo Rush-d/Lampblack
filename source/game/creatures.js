@@ -28,7 +28,7 @@ class Beast extends Mesh{
       id[at(i,j,k)]=this.n;this.v.push(...p,bcode(this.id[A[0]],this.id[C[0]],A==C?1:A[1]/(A[1]+C[1])),...m,tx,r[0],r[1],r[2],r[3]??gl)}
     for(let k=1;k<Z-1;k++)for(let j=1;j<Y-1;j++)for(let i=1;i<X-1;i++){const a=V[at(i,j,k)]<0;for(const[u,v,o]of[[at(i-1,j,k),at(i,j-1,k),at(i,j,k+1)],[at(i,j-1,k),at(i,j,k-1),at(i+1,j,k)],[at(i-1,j,k),at(i,j,k-1),at(i,j+1,k)]]){if(a==V[o]<0)continue;const b=at(i,j,k),d=b-(b-u)-(b-v),q=[id[b],id[u],id[d],id[v]];if(q.some(e=>e<0))continue;this.i.push(q[0],q[1],q[2],q[0],q[2],q[3])}}}
 }
-const USE=new Set(['mage','rival','hexer','ashen','dame']),RIG={},beast=(id,B,f)=>{if(!USE.has(id))return;const m=new Beast(B);f(m);if(B.hem)for(let i=0;i<m.v.length;i+=12){const p=lean([m.v[i],m.v[i+1],m.v[i+2]]);m.v[i]=p[0];m.v[i+1]=p[1];m.v[i+2]=p[2]}M[id]=m.done();const N=Object.keys(B);RIG[id]={N,I:m.id,P:N.map(k=>B[k][0]?N.indexOf(B[k][0]):-1),V:N.map(k=>B.hem?lean(B[k].slice(1)):B[k].slice(1))}};
+const USE=new Set(['mage','rival','hexer','ashen','dame']),RIG={},beast=(id,B,f)=>{if(!USE.has(id))return;const m=new Beast(B);f(m);M[id]=m.done();const N=Object.keys(B);RIG[id]={N,I:m.id,P:N.map(k=>B[k][0]?N.indexOf(B[k][0]):-1),V:N.map(k=>B[k].slice(1))}};
 // drawn out: a long leg, a small head, a narrow waist. Grown men, not dolls
 const lean=([x,y,z])=>{const h=ss(1.50,1.57,y)*ss(.46,.34,abs(x)),w=ss(.86,1.02,y)*ss(1.34,1.12,y)*ss(.24,.16,abs(x));return[x*(1-.23*h)*(1-.15*w),y<=.95?y*1.17:y<=1.5?1.1115+(y-.95)*1.05:1.689+(y-1.5)*.79,z*(1-.20*h)*(1-.12*w)]};
 // noise you can paint with
