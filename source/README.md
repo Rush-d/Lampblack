@@ -5,6 +5,7 @@
 - `page.html`: the page, menus and styles
 - `engine.js`: drawing, on WebGPU or WebGL2, and every shader (the beam is `SH.beam`)
 - `duel.js`: the duel: spells, shots, shield, wall, rivals, camera
+- `arts.js`: the Blades, the Lash and the Wyrm: shapes, timing and how each is stopped
 - `net.js`: playing a friend. If you change the messages in a way older copies would not understand, raise `VER`
 - `ui5.js`: buttons, gestures and menus
 - `mages.js`, `rig.js`, `cast2.js`: the wizards and how they move
