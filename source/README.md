@@ -8,6 +8,7 @@
 - `net.js`: playing a friend. If you change the messages in a way older copies would not understand, raise `VER`
 - `ui5.js`: buttons, gestures and menus
 - `mages.js`, `rig.js`, `cast2.js`: the wizards and how they move
+- `wear.js`: every hairstyle, beard, robe, cape, hat and wand. `dress.js`: the room where you choose them. `thumbs.webp`: the pictures on the tiles, in the same order
 - `castle.js`: the hall
 - `fire.js`, `magic.js`: fire, smoke and sparks
 - `sound2.js`, `sounds.json`: sounds

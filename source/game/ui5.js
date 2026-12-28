@@ -69,7 +69,7 @@ function ending(win){if(phase!='run'&&phase!='lost')return;phase='end';stopIn();
   $('eh').textContent=win?'The courtyard is yours':'Down you go';$('es').replaceChildren(...(win?[stars(n,'big')]:[]));$('et').textContent=win?`Longest combo ${S.best}. Parries ${S.par}.`:`${S.lock.K.n} still had ${round(max(1,S.lock.hp/S.lock.max*100))}% left. Longest combo ${S.best}.`;
   $('again').textContent=win?'Duel again':'Try again';$('again').onclick=()=>begin(win?S.lv:S.rd);$('home').onclick=toTitle;$('end').hidden=false;$('again').focus({preventScroll:true})}
 function toTitle(){if(NET)hang();playing=false;phase='title';panel=null;for(const i of['hud','end','panel'])$(i).hidden=true;$('title').hidden=false;tl=min(tl,OPT.far);view.snap=view.snap2=1;titleLv();load(tl)}
-function titleLv(){set($('nn'),BOUTS[tl].n);$('nl').disabled=!tl;$('nr').disabled=tl>=min(OPT.far||0,BOUTS.length-1);show($('nights'),(OPT.far||0)>0)}
+function titleLv(){set($('nn'),BOUTS[tl].n);const far=min(OPT.far||0,BOUTS.length-1);for(const[b,off]of[['nl',!tl],['nr',tl>=far]]){$(b).disabled=off;show($(b),far>0)}}
 $('nl').onclick=()=>{tl--;titleLv();load(tl)};$('nr').onclick=()=>{tl++;titleLv();load(tl)};$('play').onclick=()=>{audio();begin(tl)};$('duo').onclick=()=>{audio();lobby()};$('gear').onclick=open;$('close').onclick=close;$('pause').onclick=open;
 toTitle();
 if(/^#[A-Z0-9]{4}$/i.test(location.hash)&&!self.__lb?.manual)setTimeout(()=>{const c=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);lobby('Tap to join '+c.toUpperCase(),1);const x=el('button','btn pri','Join the duel');x.onclick=()=>{audio();join_(c)};$('codes').prepend(x)},300);
