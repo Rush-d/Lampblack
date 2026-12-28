@@ -1,6 +1,6 @@
 # Lampblack
 
-Version: Duel, Clear Sight
+Version: Duel of Two Tables
 
 One file: open index.html to play. Online duels ("Duel a friend") work once it is served over https, for example with GitHub Pages.
 
