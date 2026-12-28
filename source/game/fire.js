@@ -68,7 +68,7 @@ void main_(){
   vec3 col=mix(soot,hue*vec3(.42,.30,.42)*.55,ss(.06,.22,T_));
   col=mix(col,hue*1.15,ss(.20,.52,T_));
   col=mix(col,hue*1.9+vec3(.16,.13,.07),ss(.52,.95,T_));
-  col=mix(col,vec3(3.,2.8,2.3),ss(1.02,1.62,T_));
+  col=mix(col,hue*2.1+vec3(1.1,.95,.75),ss(1.12,1.75,T_));
   float hot=ss(.18,.50,T_);
   al*=mix(mix(.80,.62,vM.z)*(1.-ss(.55,1.,age)),1.,hot)*vM.w;
   // what is close to the eye thins out

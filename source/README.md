@@ -3,7 +3,8 @@
 `python3 build.py` puts everything in `game/` and `fonts/` back together as `../index.html`, one file. Copy the old one to `../versions/` first.
 
 - `page.html`: the page, menus and styles
-- `engine.js`: drawing, on WebGPU or WebGL2, and every shader (the beam is `SH.beam`)
+- `gfx.js`: the picture, drawn with three.js: materials, light, water, glow. `gfx_sh.js`: shaders of the spells (the beam is `SH.beam`). `three.min.js`: three.js r180, only the parts used
+- `assets.json`: scanned models, surfaces, faces and hair, packed. `props.js`, `heads.js`: unpack them and fit them to the wizards
 - `duel.js`: the duel: spells, shots, shield, wall, rivals, camera
 - `arts.js`: the Blades, the Lash and the Wyrm: shapes, timing and how each is stopped
 - `net.js`: playing a friend. If you change the messages in a way older copies would not understand, raise `VER`

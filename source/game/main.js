@@ -15,7 +15,7 @@ function uniforms(asp,dt){
   const sk_=view.fv*c.ty/.56,yaw=view.ly+n(31,1)*tr*.034*sk_,pit=view.lp+n(37,5)*tr*.034*sk_+FEEL.kick*.008*sk_,q=qyp(yaw,pit,n(29,9)*tr*.034);view.cc=W3([me.q[0]*.6,0,me.q[2]*.6-2]);view.D=dist(E,view.eT);
   const R=qv(q,[1,0,0]),V=qv(q,[0,1,0]),F=qv(q,[0,0,-1]),tyz=ty*z,tx=tyz*asp;Object.assign(view,{tx,ty:tyz,F,R,U:V,E,q});
   const nr=.12,f=700,zo=B.zo,a=zo?f/(nr-f):(f+nr)/(nr-f),b=zo?f*nr/(nr-f):2*f*nr/(nr-f),rows=[[...mul(R,1/tx),-dot(R,E)/tx],[...mul(V,1/view.ty),-dot(V,E)/view.ty],[...mul(F,-a),a*dot(F,E)+b],[...F,-dot(F,E)]];for(let c=0;c<4;c++)for(let r=0;r<4;r++)U[c*4+r]=rows[r][c];
-  U.set([...E,T],16);U.set([...mul(R,tx),B.pw],20);U.set([...mul(V,view.ty),B.ph],24);U.set([...F,2/B.iw],28);
+  U.set([...E,T],16);U.set([...mul(R,tx),B.iw],20);U.set([...mul(V,view.ty),B.ih],24);U.set([...F,2/B.iw],28);
   const pj=p=>{const d=sub(p,E),z=dot(d,F);return z>.05?[dot(d,R)/z/tx*.5+.5,dot(d,V)/z/view.ty*.5+.5,z]:null},sd=dot(SUN,F),su=sd>.05?dot(SUN,R)/sd/tx*.5+.5:9,sv=sd>.05?dot(SUN,V)/sd/view.ty*.5+.5:9;
   U.set(SUN,32);let su_=su,sv_=sv;const ht=view.hit;if(ht&&ht.t>0){ht.t-=dt;const h=pj(ht.p);if(h&&!OPT.steady){su_=h[0];sv_=h[1]}}U.set([ht&&ht.t>0&&!OPT.steady?min(.045,ht.t*.12):0,0,su_,sv_],36);U.set([asp,0,0,gloom],40);
   const Q_=FEEL.q;if(Q_?.length){U[45]=Q_[0][0]+md(Q_.length*.317+.1,.9);if((Q_[0][1]-=dt)<=0)Q_.shift()}else U[45]=0;U[44]=FEEL.fl;U[46]=shadeOn?1:0;U[47]=FEEL.pal||0;
@@ -26,7 +26,7 @@ function uniforms(asp,dt){
 function lampU(){const L=lamps.map(l=>[l,(l[2][0]+l[2][1]+l[2][2])*l[1]*ss(75,6,dist(l[0],view.eT))]).sort((a,b)=>b[1]-a[1]);for(let i=0;i<4;i++){const l=L[i]?.[0];U.set(l?[...l[0],l[1]]:[0,-99,0,.1],76+i*4);U.set(l?[...l[2],0]:[0,0,0,0],92+i*4)}lamps=[]}
 
 /* ---------- instances: 20 floats each, gathered per mesh every frame ---------- */
-const CAP={tree:100,tree2:100,tree3:100,bush:150,boulder:60,menhir:60,drum:140,cap:40,chunk:170,ice:220,urn:30,flame:220,steps:5,lamp:9,glass:9,archway:5,moon:6,glob:40,hand:2,snuffer:1,jaw:2,ape:2,halo0:4,halo1:6,halo2:12,orb:4,whirl:12,gem:160,wiz:1,imp:110,bat:60,strider:40,lump:40,goose:16,gwing:32,lampion:12,wheel:2,ryu:5,ryus:110,perch:16,billow:2,bwood:170,bkeg:16,cw:620,cwin:60,kcrown:3,cdrum:90,cdrumw:30,ccrown:12,ctop:50,cquad:90,cbraz:8,cban:12,cdais:2,cfac:2,carc:10,cstat:4,ccand:16,cskull:6,cfolk:40,mage:1,rival:1,asword:10,aspear:8,clink:90,hexer:2,ashen:2,dame:1,ccone:12,cpyr:3,cgate:2,cdoor:3,chouse:8,cflag:14,guard:60},inst={};
+const CAP={tree:100,tree2:100,tree3:100,bush:150,boulder:60,menhir:60,drum:140,cap:40,chunk:170,ice:220,urn:30,flame:220,steps:5,lamp:9,glass:9,archway:5,moon:6,glob:40,hand:2,snuffer:1,jaw:2,ape:2,halo0:4,halo1:6,halo2:12,orb:4,whirl:12,gem:160,wiz:1,imp:110,bat:60,strider:40,lump:40,goose:16,gwing:32,lampion:12,wheel:2,ryu:5,ryus:110,perch:16,billow:2,bwood:170,bkeg:16,cw:620,cwin:60,kcrown:3,cdrum:90,cdrumw:30,ccrown:12,ctop:50,cquad:90,cbraz:8,cban:12,cdais:2,cfac:2,carc:10,cstat:4,ccand:16,cskull:6,cfolk:40,mage:1,rival:1,asword:10,aspear:8,clink:90,hexer:2,ashen:2,dame:1,ccone:12,cpyr:3,cgate:2,cdoor:3,chouse:8,cflag:14,guard:60,gstat:4,cplin:4,gbust:2,gcand:18,grock:26,gestoc:16,gwolf:6,glant:6},inst={};
 const boot_=()=>{for(const k in M)if(k!='dome'&&k!='blade')inst[k]={a:new Float32Array((CAP[k]||2)*20),n:0,cap:CAP[k]||2}};boot_();
 function I(k,p,s,q,c=[1,1,1],g=1,a=[0,0,0,0],d=[0,0,0]){const t=inst[k];if(t.n>=t.cap)return;t.a.set([p[0],p[1],p[2],s,q[0],q[1],q[2],q[3],c[0],c[1],c[2],g,a[0],a[1],a[2],a[3],d[0],d[1],d[2],d[3]||0],t.n++*20)}
 const seen=(p,r,far)=>{const d=sub(p,view.E),z=dot(d,view.F);if(z<-r||z>far+r)return false;const m=r*1.5;return abs(dot(d,view.R))<z*view.tx+m+r&&abs(dot(d,view.U))<z*view.ty+m+r};
@@ -52,38 +52,29 @@ let B=null,buf,scale=1,ema=16,slow=0,fast=0,ceil=1,running=0,gen=0,fr=0,shown=0,
 const G=buildGround(),rq=rng(44),GRASS=LOW?13000:27000,disc=(()=>{const n=26,V=[],Q=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){V.push(i/n*2-1,j/n*2-1);if(i<n&&j<n){const a=j*(n+1)+i;Q.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}}return{v:new Float32Array(V),i:new Uint16Array(Q)}})();
 const four=m=>{const n=m.v.length/12,a=new Float32Array(n*4);for(let i=0;i<n;i++)a.set(m.v.subarray(i*12,i*12+4),i*4);return a};
 const bladeV=(()=>{const m=M.blade,a=four(m);return a})();
-async function boot(kind){
-  const my=++gen;running=0;B?.kill();B=null;$('load').classList.remove('off');$('wax').style.height='100%';const cv=document.createElement('canvas');cv.setAttribute('aria-label','Duel');cv.tabIndex=0;$('stage').replaceChildren(cv);
-  const b=await(kind=='gpu'?GPUBackend:GLBackend).make(cv);await b.programs(SH);if(my!=gen)return b.kill();
-  b.tex('tN',512,texMips??=noiseTex());b.shadow();b.bones('tK',BW,BH);b.tex('tC',512,mapMips??=landMap());const w=min(PW,b.maxTex),h=w/6,N=w/64;b.pano(w,h);b.pw=w;b.ph=h;U.set([...SUN,0],32);
-  for(let i=0;i<N;i++){U[41]=i/N;U[42]=(i+1)/N;b.bakeTile(i*64,64,U);await b.sync();if(i%4==3){$('wax').style.height=100-82*(i+1)/N+'%';await new Promise(r=>setTimeout(r))}if(my!=gen)return b.kill()}
-  buf={g:G.all.map(c=>b.buf('v',c.v)),gh:b.buf('i',G.hi),gl:b.buf('i',G.lo),dv:b.buf('v',disc.v),di:b.buf('i',disc.i),bv:b.buf('v',bladeV),bi:b.buf('i',M.blade.i),wv:b.buf('v',four(M.dome)),wi:b.buf('i',M.dome.i),gr:b.buf('v',new Float32Array(Array.from({length:GRASS*4},()=>rq()))),spray:b.buf('d',sprayA),str:b.buf('d',strA.byteLength),cm:b.buf('d',cmA.byteLength),fb:b.buf('d',fbA.byteLength),fl:b.buf('d',flA.byteLength),bm:b.buf('d',bmA.byteLength),pn:b.buf('d',pnA.byteLength),sig:b.buf('d',72*64),sw:b.buf('d',swA.byteLength),si:b.buf('i',new Uint16Array(Array.from({length:SW*6},(_,i)=>(i/6|0)*4+[0,1,2,0,2,3][i%6]))),bl:b.buf('d',24*48),wd:b.buf('d',10*48),m:{}};
-  for(const k in inst)buf.m[k]={v:b.buf('v',M[k].v),i:b.buf('i',M[k].i),d:b.buf('d',inst[k].a.byteLength)};B=b;size(true);sNew=0;
-  cv.addEventListener('webglcontextlost',e=>{if(B==b){e.preventDefault();boot('gl').catch(fail)}});b.dev?.lost.then(()=>{if(B==b)boot('gl').catch(fail)});
+const DUELK=new Set(['cw','clink','cbraz','cban','cdais','cplin','cfac','carc','cstat','ccand','cskull','cfolk','mage','hexer','ashen','dame','asword','aspear','cflag','gstat','gbust','gcand','grock','gestoc','gwolf','glant','wall','wood','cwin','kcrown','cquad','ctop','drum']);
+async function boot(){
+  const my=++gen;running=0;B?.kill();B=null;$('load').classList.remove('off');const wax=v=>$('wax').style.setProperty('--p',v);wax(0);const cv=document.createElement('canvas');cv.setAttribute('aria-label','Duel');cv.tabIndex=0;$('stage').replaceChildren(cv);
+  texMips??=noiseTex();U.set([...SUN,0],32);await new Promise(r=>setTimeout(r));const b=await Stage3.make(cv,wax);if(my!=gen)return b.kill();U.set([0,3,10,0],16);U.set([1,0,0,0],20);U.set([0,1,0,0],24);U.set([0,0,-1,0],28);await b.ready();if(my!=gen)return b.kill();wax(1);
+  B=b;size(true);sNew=0;
+  cv.addEventListener('webglcontextlost',e=>{if(B==b){e.preventDefault();boot().catch(fail)}});
   bind(cv);applyOpt();applyDetail();last=performance.now();running=1;$('load').classList.add('off')}
 function size(force){const c=B.cv,d=min(devicePixelRatio||1,2),w=max(2,round(innerWidth*d)),h=max(2,round(innerHeight*d));if(c.width!=w||c.height!=h||force){c.width=w;c.height=h;const k=min(1,sqrt((LOW?1.05e6:2.0e6)/(w*h)))*scale;B.iw=max(2,round(w*k));B.ih=max(2,round(h*k));B.target(B.iw,B.ih)}}
 function adapt(ms){if(ms>1000||lock)return;ms=min(ms,120);ema=mix(ema,ms,.06);if(ema>20.5){slow+=ms;fast=0}else{slow=0;fast=ema<17.8?fast+ms:0}
-  if(slow>900){if(before&&ema>before*.95){lock=true;return}if(scale>.62){before=ema;ceil=min(ceil,scale-.01);scale=max(.62,scale*.86);slow=0;size(true)}}else if(fast>6000&&scale<ceil-.05){scale=min(ceil,scale*1.08);before=0;fast=0;size(true)}}
-const MASON=new Set(['cw','cwin','kcrown','cdrum','cdrumw','ccrown','ctop','cquad','ccone','cpyr','cgate','chouse','cfac','carc','cdais']);
+  if(slow>900){if(scale<=.64&&(B.thrift||0)<2){B.thrift=(B.thrift||0)+1;slow=0;before=0;return}if(before&&ema>before*.95){lock=true;return}if(scale>.62){before=ema;ceil=min(ceil,scale-.01);scale=max(.62,scale*.86);slow=0;size(true)}}else if(fast>6000&&scale<ceil-.05){scale=min(ceil,scale*1.08);before=0;fast=0;size(true)}}
+const MASON=new Set(['cplin','cw','cwin','kcrown','cdrum','cdrumw','ccrown','ctop','cquad','ccone','cpyr','cgate','chouse','cfac','carc','cdais']);
 const BACK_=new Set(['cfac','carc','cdrum','cdrumw','ccrown','ccone','cpyr']);
 const INK_=new Set(['asword','aspear','clink','menhir','boulder','urn','drum','ice','goose','lampion','moon','snuffer','hand','glob','item_stub','item_pull','item_bang','item_coin','lamp','chunk','orb','perch','bwood','bkeg','cdoor',...MASON]);
 function draws(){
-  const L=[],E=view.E;tris=0;for(const k in inst){const t=inst[k];if(!t.n)continue;B.write(buf.m[k].d,0,t.a.subarray(0,t.n*20));const INKED=0;if(INKED)L.push({p:RIG[k]?'ink':'inks',key:k,vb:[buf.m[k].v,buf.m[k].d],ib:buf.m[k].i,n:M[k].n,inst:t.n});L.push({p:RIG[k]?'beast':k=='billow'?'billow':MASON.has(k)?'mason':'solid',key:k,vb:[buf.m[k].v,buf.m[k].d],ib:buf.m[k].i,n:M[k].n,inst:t.n});tris+=t.n*M[k].n/3}
-  // nearest things first, so whatever they cover is never painted
-  const o_={beast:0,ink:1,billow:2,mason:3,solid:4,inks:5},far_=new Set(['cdrum','cdrumw','ccrown','ccone','cfac']),ord=d=>o_[d.p]+(far_.has(d.key)?d.key=='cfac'?.4:.6:0);L.sort((a,b)=>ord(a)-ord(b));
-  const C=[];G.all.forEach((c,i)=>{if(seen(c.c,c.r,240))C.push([hypot(c.c[0]-E[0],c.c[2]-E[2]),i])});C.sort((a,b)=>a[0]-b[0]);for(const[d,i]of C){const hi=d-lodd<80;L.push({p:'ground',key:i+(hi?'h':'l'),vb:[buf.g[i]],ib:hi?buf.gh:buf.gl,n:(hi?G.hi:G.lo).length});tris+=(hi?G.hi:G.lo).length/3}
-  const gn=0*(OPT.detail=='Light'?.5:1)*GRASS|0;L.push({p:'grass',key:'g',vb:[buf.bv,buf.gr],ib:buf.bi,n:M.blade.i.length,inst:gn});tris+=gn*M.blade.i.length/3;L.push({p:'sky',n:3});
-  if(sigs.length){B.write(buf.sig,0,new Float32Array(sigs.flat()));L.push({p:'sigil',key:'s',vb:[buf.dv,buf.sig],ib:buf.di,n:disc.i.length,inst:sigs.length})}
-  if(wards.length){B.write(buf.wd,0,new Float32Array(wards.slice(0,10).flat()));L.push({p:'ward',key:'w',vb:[buf.wv,buf.wd],ib:buf.wi,n:M.dome.i.length,inst:min(10,wards.length)})}
-  if(strs){B.write(buf.str,0,strA.subarray(0,strs*16));L.push({p:'strand',key:'t',vb:[null,buf.str],n:4,inst:strs})}
-  if(cmN){B.write(buf.cm,0,cmA.subarray(0,cmN*20));L.push({p:'comet',key:'c',vb:[null,buf.cm],n:4,inst:cmN})}if(pnN){B.write(buf.pn,0,pnA.subarray(0,pnN*16));L.push({p:'pane',key:'n',vb:[null,buf.pn],n:4,inst:pnN})}if(bmN){B.write(buf.bm,0,bmA.subarray(0,bmN*16));L.push({p:'beam',key:'m',vb:[null,buf.bm],n:4,inst:bmN})}if(flN){B.write(buf.fl,0,flA.subarray(0,flN*12));L.push({p:'flash',key:'f',vb:[null,buf.fl],n:4,inst:flN})}
-  swarms=swarms.filter(s=>T-s[3]<s[7]*1.6);if(swarms.length){swarms.forEach((s,i)=>swA.set(s,i*20));B.write(buf.sw,0,swA.subarray(0,swarms.length*20));L.push({p:'swarm',key:'w',vb:[null,buf.sw],ib:buf.si,n:SW*6,inst:swarms.length})}
-  if(blasts.length){const b=blasts.sort((a,b)=>dist(b,E)-dist(a,E)).slice(-(LOW?7:12));B.write(buf.bl,0,new Float32Array(b.flat()));L.push({p:'blast',key:'b',vb:[null,buf.bl],n:4,inst:b.length})}
-  packFire();if(fbN){B.write(buf.fb,0,fbA.subarray(0,fbN*16));L.push({p:'fire',key:'e',vb:[null,buf.fb],n:4,inst:fbN})}
-  if(sNew){const a=(sHead-sNew+NP)%NP;if(a+sNew<=NP)B.write(buf.spray,a*64,sprayA.subarray(a*16,(a+sNew)*16));else{B.write(buf.spray,a*64,sprayA.subarray(a*16));if(sHead)B.write(buf.spray,0,sprayA.subarray(0,sHead*16))}sNew=0}
-  L.push({p:'spray',key:'p',vb:[null,buf.spray],n:4,inst:NP});return L}
+  const E=view.E;tris=0;for(const k in inst){const t=inst[k];let m=B.ms[k];if(!t.n){if(m)m.visible=false;continue}m||=B.mesh(k);m.visible=true;m.geometry.instanceCount=t.n;m.ib.clearUpdateRanges();m.ib.addUpdateRange(0,t.n*20);m.ib.needsUpdate=true}
+  G.all.forEach((c,i)=>B.gr[i].visible=hypot(c.c[0]-TO[0],c.c[2]-TO[2])<62&&seen(c.c,c.r,240));
+  B.put('ward',min(10,wards.length),wards.length?wards.slice(0,10).flat():null);B.put('strand',strs);B.put('comet',cmN);B.put('pane',pnN);B.put('beam',bmN);B.put('flash',flN);
+  swarms=swarms.filter(s=>T-s[3]<s[7]*1.6);swarms.forEach((s,i)=>swA.set(s,i*20));B.put('swarm',swarms.length);
+  const bl=blasts.sort((a,b)=>dist(b,E)-dist(a,E)).slice(-(LOW?7:12));B.put('blast',bl.length,bl.length?bl.flat():null);
+  packFire();B.put('fire',fbN);
+  if(sNew){const ib=B.fx.spray.ib,a=(sHead-sNew+NP)%NP;if(a+sNew<=NP)ib.addUpdateRange(a*16,sNew*16);else{ib.addUpdateRange(a*16,(NP-a)*16);if(sHead)ib.addUpdateRange(0,sHead*16)}ib.needsUpdate=true;sNew=0}B.fx.spray.geometry.instanceCount=NP}
 function sim(dt){if(NET&&NET.hold)return;for(let t=min(dt,.1);t>1e-5;){const h=min(t,1/60);step(h);t-=h}}
-function render(dt){uniforms(B.cv.width/B.cv.height,dt);gather();lampU();const L=draws();B.setBones('tK',boneA);const no=new Set(['flame','glass','glob','orb','gem','billow','handr','handl']);if(!B.skip)B.frame(U,L,shadeOn?L.filter(d=>(d.p=='solid'||d.p=='mason'||d.p=='beast')&&!no.has(d.key)).map(d=>({...d,p:d.p=='beast'?'shade':'depth'})):null)}
+function render(dt){uniforms(B.cv.width/B.cv.height,dt);gather();lampU();draws();if(B.skip)return;B.frame(W3([0,0,0])[1]);tris=B.tris}
 function loop(now){requestAnimationFrame(loop);if(!running)return;const ms=now-last;last=now;if(ms<=0)return;adapt(ms);size();const dt=min(ms/1000,.1),live=(!panel||NET)&&!NET?.hold;if(live)sim(dt);render(live?dt:0);hud(now);fr++;
   if(now-shown>1000){$('fps').textContent=`${round(fr*1000/(now-shown))} fps, ${B.iw}×${B.ih}, ${round(tris/1000)}k triangles`;shown=now;fr=0}}
 

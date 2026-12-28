@@ -4,8 +4,9 @@ const MAGEB=Object.fromEntries(Object.entries(MAGE0).map(([k,v])=>[k,[v[0],...le
 /* everybody is dressed by the same hands. K says who they are and what they chose */
 const HOLD=['al','al2','ll','ll2'],WHOLE=id=>id*17+256*63;
 function dressUp(m,K){const{S:S_,H,C,Q,G,LC,rb=0,cp=0,ht=0,hr=0,bd=0,wd=0,fe=0,X={}}=K,D=mul(C,.62),B_=K.B||[.060,.040,.030],hood=ht==3,mask=ht==7,li=K.li||mixV(Q,[.10,.012,.014],.55);
+  HD=HEADS[K.v||(bd==5?'woman':bd==7?'dame':bd==2||bd==6?'elder':S_[0]<.17?'duke':'man')];
   // what is under everything
-  headM(m,S_,{fe,hair:H,eye:LC.map(v=>v*.55+.05),stub:bd==1||bd==2||bd==4?.55:bd==3?.18:0,bald:0,buzz:hr==7,brow:mul(H,.8),glow:K.glow});
+  headM(m,S_,{fe,hair:H,eye:LC.map(v=>v*.55+.05),stub:bd==1||bd==2||bd==4?.55:bd==3?.18:0,bald:0,buzz:hr==7,brow:mul(H,.8),glow:K.glow,dark:K.dark});
   if(bd>0&&bd<5&&!mask)beardM(m,bd,H);if(!hood&&hr!=7)hairM(m,hr,H,{flat:ht==1||ht==2,trim:G});
   legs(m,{C:rb==4?mul(C,.5):[.040,.038,.042],B:B_,G,boot:rb==4?.36:.53,straps:rb==3?[.42,.33,.24]:rb==4?[]:[.40]});
   hands(m,S_,{glove:rb==3||rb==0?mul(B_,1.05):null});
@@ -40,16 +41,16 @@ function maskM(m,LC,G,k){m.bn='head';const A=k==1?[.44,.40,.31]:k==2?[.10,.10,.1
   m.tx=0;m.gl=1;for(const s of[-1,1])m.ball([s*.0315,CHN+.1145,-.0800],[.0080,.0052,.004],LC,8,5);m.gl=0;if(k==2){m.tx=4;for(let i=-2;i<=2;i++){const p=headP(i*.26,.068,0,.017),q=headP(i*.24,.018,0,.013);m.tube(p,q,.0052,.0052,G,6)}}}
 const mageM=(id,K)=>beast(id,MAGEB,m=>dressUp(m,K));
 /* The Hollow Clerk. He files people: a stained robe, a paper beak, and other men's keys */
-mageM('hexer',{S:[.30,.31,.27],H:[.03,.03,.03],C:[.052,.066,.056],Q:[.040,.052,.044],G:[.30,.27,.17],B:[.055,.045,.036],LC:[.45,1.5,.22],rb:3.5,cp:3,ht:3,hr:7,wd:2,li:[.10,.12,.08],X:{more(m,K){
-  m.tx=3;skirt(m,{C:K.C,D:mul(K.C,.42),y1:.10,r:.43,open:.0,n:17,amp:.040,seed:12,tear:.20,back:.09,nv:20});skirt(m,{C:mul(K.C,1.5),D:mul(K.C,.6),y1:.52,r:.36,open:.55,n:12,amp:.028,seed:15,tear:.24,off:.016,back:.07});mantle(m,{C:mul(K.C,1.25),D:mul(K.C,.45),tiers:2,L:.155,rag:.11,open:.22,seed:21});maskM(m,K.LC,K.G,1);
+mageM('hexer',{S:[.30,.31,.27],H:[.03,.03,.03],C:[.052,.066,.056],Q:[.040,.052,.044],G:[.30,.27,.17],B:[.055,.045,.036],LC:[.45,1.5,.22],rb:3.5,cp:3,ht:3,hr:7,wd:2,v:'elder',dark:1,li:[.10,.12,.08],X:{more(m,K){
+  m.tx=3;skirt(m,{C:K.C,D:mul(K.C,.42),y1:.10,r:.43,open:.0,n:17,amp:.040,seed:12,tear:.20,back:.09,nv:20});skirt(m,{C:mul(K.C,1.5),D:mul(K.C,.6),y1:.52,r:.36,open:.55,n:12,amp:.028,seed:15,tear:.24,off:.016,back:.07});mantle(m,{C:mul(K.C,1.25),D:mul(K.C,.45),tiers:2,L:.155,rag:.11,open:.22,seed:21});wornScan(m,'gwolf',[0,1.768,-.085],qm(qa(1,0,0,-.34),qa(0,1,0,2.07)),.44,'head',2.4);
   const W=torW(m);for(const[a,y,l,w]of[[-.55,1.12,.34,.09],[.42,1.13,.26,.08],[1.35,1.12,.40,.085],[-1.5,1.11,.30,.08]]){m.tx=5;surf(m,3,8,(u,v)=>{const q=torP(a+(u-.5)*w*5,y,.030);return[q[0]*(1+v*.35),y-l*v,q[2]*(1+v*.75)+.006*sin(v*9+a*4)]},(u,v)=>v<.05?[.30,.03,.03]:abs(sin(v*48))>.86&&u>.1&&u<.9?[.12,.10,.08]:mul([.50,.45,.33],.75+.3*v),wt_(m,'root','hem',.45))}
   m.bn='root';m.tx=4;const c=torP(.95,1.12,.05);bandR(m,add(c,[.01,-.05,0]),[.030,.006],.004,K.G,14);for(let i=0;i<6;i++){const x=c[0]-.02+i*.012,l=.075+.02*(i%3);m.tube([x,c[1]-.075,c[2]],[x+.006*(i-2.5),c[1]-.075-l,c[2]],.0038,.0038,mul(K.G,1.2-.1*i),5);m.box([x+.006*(i-2.5)+.008,c[1]-.070-l,c[2]],[.016,.014,.005],mul(K.G,1.1))}chain(m,[torP(-1.1,1.55,.05),torP(-.45,1.34,.045),torP(.35,1.28,.045),torP(1.0,1.42,.05)],.010,mul(K.G,.8))}}});
 /* Brother Soot. He burned the seating plan, and then the hall it was for */
-mageM('ashen',{S:[.33,.25,.21],H:[.05,.03,.02],C:[.120,.026,.018],Q:[.072,.018,.014],G:[.38,.20,.085],B:[.050,.032,.024],LC:[2.0,.50,.08],rb:3,cp:3,ht:3,hr:7,wd:4,li:[.05,.02,.02],X:{more(m,K){
-  m.tx=3;skirt(m,{C:mul(K.C,.75),D:mul(K.C,.25),y1:.16,r:.40,open:.34,n:15,amp:.036,seed:17,tear:.22,back:.06,nv:18});maskM(m,K.LC,K.G,2);m.gl=.75;for(let i=0;i<26;i++){const a=i*2.4,R=.33+.05*sin(i*3),y=.24+.16*abs(sin(i*1.7));m.bn='hem';m.tx=0;m.ball([sin(a)*R,y,-cos(a)*R*.95+.03],[.006,.010,.006],[1.8,.40,.05],5,4)}m.gl=0;chain(m,[torP(-.9,1.60,.06),torP(-.6,1.38,.06),torP(.5,1.30,.06),torP(1.3,1.45,.06)],.014,[.16,.13,.12]);
+mageM('ashen',{S:[.33,.25,.21],H:[.05,.03,.02],C:[.120,.026,.018],Q:[.072,.018,.014],G:[.38,.20,.085],B:[.050,.032,.024],LC:[2.0,.50,.08],rb:3,cp:3,ht:0,hr:7,wd:4,v:'elder',glow:1,li:[.05,.02,.02],X:{more(m,K){
+  m.tx=3;skirt(m,{C:mul(K.C,.75),D:mul(K.C,.25),y1:.16,r:.40,open:.34,n:15,amp:.036,seed:17,tear:.22,back:.06,nv:18});m.gl=.75;for(let i=0;i<26;i++){const a=i*2.4,R=.33+.05*sin(i*3),y=.24+.16*abs(sin(i*1.7));m.bn='hem';m.tx=0;m.ball([sin(a)*R,y,-cos(a)*R*.95+.03],[.006,.010,.006],[1.8,.40,.05],5,4)}m.gl=0;chain(m,[torP(-.9,1.60,.06),torP(-.6,1.38,.06),torP(.5,1.30,.06),torP(1.3,1.45,.06)],.014,[.16,.13,.12]);
   m.bn='root';{const c=[-.20,.98,-.09];chain(m,[torP(-1.0,1.17,.02),c],.007,K.G);m.tx=4;for(const y of[0,-.085])bandR(m,[c[0],c[1]+y,c[2]],[.034,.034],.006,K.G,12);for(let i=0;i<5;i++){const a=i*1.257;m.tube([c[0]+cos(a)*.034,c[1],c[2]+sin(a)*.034],[c[0]+cos(a)*.034,c[1]-.085,c[2]+sin(a)*.034],.004,.004,K.G,5)}m.gl=1;m.tx=0;m.ball([c[0],c[1]-.045,c[2]],[.022,.034,.022],[2,.6,.1],8,6);m.gl=0}}}});
 /* Dame Vesper. She has never lost, and she dresses like it */
-mageM('dame',{S:[.60,.48,.46],H:[.030,.022,.034],C:[.060,.020,.085],Q:[.120,.012,.030],G:[.52,.36,.16],B:[.03,.02,.03],LC:[.95,.22,1.5],rb:1,cp:1,ht:5,hr:1,wd:5,fe:1,li:[.20,.014,.034],X:{more(m,K){
+mageM('dame',{S:[.60,.48,.46],H:[.030,.022,.034],C:[.060,.020,.085],Q:[.120,.012,.030],G:[.52,.36,.16],B:[.03,.02,.03],LC:[.95,.22,1.5],rb:1,cp:1,ht:5,hr:1,wd:5,fe:1,v:'dame',glow:.5,li:[.20,.014,.034],X:{more(m,K){
   m.tx=4;for(const s of[-1,1]){m.bn=s<0?'al':'ar';for(let i=0;i<4;i++)spike(m,[s*(.222+.012*i),1.650-.026*i,.02+.015*i],[s*(.285+.030*i),1.770-.050*i,.055+.02*i],.0105,K.G,7)}m.bn='torso';for(let i=0;i<9;i++){const a=PI+(i-4)*.36,k=1-abs(i-4)*.10;spike(m,[sin(a)*.150,1.70+.08*k,-cos(a)*.150+.02],[sin(a)*.215,1.86+.13*k,-cos(a)*.215+.03],.0078,K.G,6)}m.gl=.6;m.tx=5;m.ball(torP(0,1.555,.020,1),[.014,.019,.010],K.LC,9,7);m.gl=0;chain(m,[torP(-.9,1.63,.012,1),torP(-.3,1.575,.014,1),torP(.3,1.575,.014,1),torP(.9,1.63,.012,1)],.0050,K.G)}}});
 const MOTM={wt:.5,T:.3,hop:0,idle(u,s,t,w){const b=sin(t*2.2),L=u.lv||[0,0],r=u.rdy??1;
     s('root',0,-.30*r*w,0);s('torso',.05*r+.02*b,(-.12+.03*sin(t*.8))*r*w);s('head',-.05*r-.02*b,.40*r*w,.02*sin(t*.9));

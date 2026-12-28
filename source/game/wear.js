@@ -7,19 +7,19 @@ const SKINS=[[.80,.60,.50],[.68,.47,.36],[.55,.36,.255],[.40,.245,.165],[.27,.15
  DYES=[[.036,.050,.098],[.130,.018,.022],[.068,.030,.092],[.026,.072,.056],[.032,.032,.038],[.27,.245,.20],[.170,.066,.026],[.022,.076,.092]],
  TRIMS=[[.42,.29,.12],[.34,.35,.37],[.36,.19,.11],[.10,.10,.115]],
  LIGHTS=[1,0,2,3,4],
- WEAR=[['Face',1,['Clean','Short beard','Long beard','Moustache','Goatee','Fair'],[[0,SKINS]]],
-  ['Hair',2,['Tousled','Long','Bob','Ponytail','Bun','Curls','Spikes','Shaved','Braids'],[[3,HAIRC]]],
+ WEAR=[['Face',1,['Clean','Short beard','Long beard','Moustache','Goatee','Fair','Weathered','Stern'],[[0,SKINS]]],
+  ['Hair',2,['Tousled','Long','Bob','Ponytail','Swept','Curls','Cropped','Shaved','Braid'],[[3,HAIRC]]],
   ['Robe',4,['Duel coat','Gown','Long robe','Battle coat','Scholar'],[[5,DYES],[6,TRIMS]]],
   ['Cape',7,['None','Cloak','Half cape','Torn','Fur','Tails'],[[8,DYES]]],
   ['Hat',9,['None','Pointed','Wide brim','Hood','Crown','Antlers','Circlet','Mask'],[]],
   ['Wand',10,['Plain','Vine','Bone','Crystal','Thorn','Gilded','Antler'],[[11,LIGHTS]]]],
- LMAX=[8,6,9,8,5,8,4,6,8,8,7,5],LOOK0=[1,0,0,3,3,4,1,3,1,0,4,0],NAMES=['Wren','Sorrel','Bram','Isolde','Corvin','Maren','Odile','Rook'];
+ LMAX=[8,8,9,8,5,8,4,6,8,8,7,5],LOOK0=[1,0,0,3,3,4,1,3,1,0,4,0],NAMES=['Wren','Sorrel','Bram','Isolde','Corvin','Maren','Odile','Rook'];
 let upMesh=()=>{};
 const okLook=L=>LMAX.map((n,i)=>{const v=Array.isArray(L)?L[i]|0:LOOK0[i];return v>=0&&v<n?v:0}),okName=s=>String(s??'').replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,12);
-const WVMAX=36000,WIMAX=180000;
+const WVMAX=44000,WIMAX=180000;
 function fit(id,L){
   const[sk,bd,hr,hc,rb,rc,tr,cp,cc,ht,wd,lt]=okLook(L),C=DYES[rc],Q=DYES[cc],G=TRIMS[tr],S_=SKINS[sk],H=HAIRC[hc],LC=VC[LIGHTS[lt]];
-  beast(id,MAGEB,m=>dressUp(m,{S:S_,H,C,Q,G,LC,rb,cp,ht,hr,bd,wd,fe:bd==5?1:0}));
+  beast(id,MAGEB,m=>dressUp(m,{S:S_,H,C,Q,G,LC,rb,cp,ht,hr,bd,wd,fe:bd==5||bd==7?1:0}));
   const a=M[id],v=new Float32Array(WVMAX*12),i=new Uint16Array(WIMAX);if(a.v.length>v.length||a.i.length>i.length)throw Error('wardrobe');v.set(a.v);i.set(a.i);M[id]={v,i,n:a.n};
   upMesh(id,v,i)}
 function brim(m,R,y,c,G,dip){const n=28,k=m.n;m.tx=3;m.bn='head';for(const sd of[1,-1])for(let j=0;j<=3;j++)for(let i=0;i<=n;i++){const a=i/n*6.2832,r=.10+(R-.10)*j/3,d=dip*(j/3)**2;m.vert([sin(a)*r,y-d*(.55+.75*cos(a*2))+(sd>0?.006:-.006),cos(a)*r+.012],[sin(a)*.2,sd,cos(a)*.2],j==3?mul(c,.7):sd>0?c:mul(c,.5))}for(let s=0;s<2;s++)for(let j=0;j<3;j++)for(let i=0;i<n;i++){const a=k+s*4*(n+1)+j*(n+1)+i,b=a+n+1;s?m.i.push(a,a+1,b,a+1,b+1,b):m.i.push(a,b,a+1,a+1,b,b+1)}}

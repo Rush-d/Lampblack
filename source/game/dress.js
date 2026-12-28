@@ -1,5 +1,5 @@
 /* ---------- the dressing room, and who you are ---------- */
-upMesh=(id,v,i)=>{if(B&&buf?.m[id]){B.write(buf.m[id].v,0,v);B.write(buf.m[id].i,0,i)}};
+upMesh=(id,v,i)=>B?.recut(id,v,i);
 OPT.look=okLook(OPT.look);OPT.name=okName(OPT.name)||NAMES[random()*NAMES.length|0];
 let sYaw=.35,sVel=0,sDrag=null,dressT=0;
 const CSSC=c=>`rgb(${c.map(v=>round(255*Math.pow(clamp(v,0,1),.45))).join(' ')})`,LCSS=['#ff4d12','#2f7dff','#8d2bff','#46c81e','#f0a21a'],LGNAME=['Azure','Ember','Violet','Moss','Gold'],SWNAME={0:'Skin',3:'Hair colour',5:'Cloth',6:'Trim',8:'Cloth',11:'Spell light'};
