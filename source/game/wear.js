@@ -16,7 +16,7 @@ const SKINS=[[.80,.60,.50],[.68,.47,.36],[.55,.36,.255],[.40,.245,.165],[.27,.15
  LMAX=[8,8,9,8,5,8,4,6,8,8,7,5],LOOK0=[1,0,0,3,3,4,1,3,1,0,4,0],NAMES=['Wren','Sorrel','Bram','Isolde','Corvin','Maren','Odile','Rook'];
 let upMesh=()=>{};
 const okLook=L=>LMAX.map((n,i)=>{const v=Array.isArray(L)?L[i]|0:LOOK0[i];return v>=0&&v<n?v:0}),okName=s=>String(s??'').replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,12);
-const WVMAX=44000,WIMAX=180000;
+const WVMAX=62000,WIMAX=260000;
 function fit(id,L){
   const[sk,bd,hr,hc,rb,rc,tr,cp,cc,ht,wd,lt]=okLook(L),C=DYES[rc],Q=DYES[cc],G=TRIMS[tr],S_=SKINS[sk],H=HAIRC[hc],LC=VC[LIGHTS[lt]];
   beast(id,MAGEB,m=>dressUp(m,{S:S_,H,C,Q,G,LC,rb,cp,ht,hr,bd,wd,fe:bd==5||bd==7?1:0}));

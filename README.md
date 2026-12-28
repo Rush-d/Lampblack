@@ -1,6 +1,6 @@
 # Lampblack
 
-Version: Moon and Marble
+Version: Storm and Silk
 
 One file: open index.html to play. Online duels ("Duel a friend") work once it is served over https, for example with GitHub Pages: https://rush-d.github.io/Lampblack/
 

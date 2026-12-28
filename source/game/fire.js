@@ -55,26 +55,26 @@ void main_(){
   float eat=age*age*1.05+.12*age;
   float d=body-eat;
   float al=ss(.0,.20+.24*age,d);
-  if(al<.004){ discard; }
+  if(al<.002){ discard; }
   float heat=vC.w*(1.-ss(.05,.78,age))*(1.-vM.z);
-  float T_=(d*1.35+n*.85+.10)*heat;
+  float n4=S(tN,q*1.9+vec2(n3.x-.5,n3.y-.5)*.30+fl*3.1).w;
+  float T_=max((d*1.15+n*.95+(n4-.5)*.45+.02)*heat,0.);
   vec3 c=vC.xyz;
   float top=max(c.x,max(c.y,c.z));
   vec3 hue=c/max(top,.01);
-  // soot, lit by the mist from above and by its own fire from within
   float lit=clamp(.5+.5*(q.y*.55+q.x*.25)+n*1.6,0.,1.);
-  vec3 soot=mix(vec3(.010,.011,.013),mix(vec3(.085,.105,.115),vec3(.20,.21,.20),vM.z),lit)*(1.-.45*min(U.misc.w,1.));
-  soot+=hue*.10*heat*(1.-lit);
-  vec3 col=mix(soot,hue*vec3(.42,.30,.42)*.55,ss(.06,.22,T_));
-  col=mix(col,hue*1.15,ss(.20,.52,T_));
-  col=mix(col,hue*1.9+vec3(.16,.13,.07),ss(.52,.95,T_));
-  col=mix(col,hue*2.1+vec3(1.1,.95,.75),ss(1.12,1.75,T_));
-  float hot=ss(.18,.50,T_);
-  al*=mix(mix(.80,.62,vM.z)*(1.-ss(.55,1.,age)),1.,hot)*vM.w;
+  vec3 soot=mix(vec3(.006,.007,.009),mix(vec3(.045,.062,.072),vec3(.17,.20,.21),vM.z),lit)*(1.-.45*min(U.misc.w,1.));
+  // like a thing that is really burning: the hotter, the brighter, and only the heart of it pale
+  float g1=T_*T_;
+  vec3 em=hue*g1*1.75+(hue*.7+vec3(.55,.46,.32))*pow(max(T_-.70,0.),2.)*1.5;
+  em+=hue*hue*.35*ss(.02,.30,T_);
+  float cover=mix(.72,.60,vM.z)*(1.-ss(.55,1.,age));
+  float hot=ss(.10,.60,T_);
+  al*=mix(cover*ss(.0,.45,d+.12),.30+.45*hot,hot)*vM.w;
   // what is close to the eye thins out
   al*=ss(.7,2.2,length(U.cam.xyz-vP));
-  vec3 g=mix(tone(col),glo(col),hot);
-  OUT=vec4(g*al+hue*(1.-al)*0.,al);
+  float vis=ss(.0,.22+.2*age,d)*vM.w*ss(.7,2.2,length(U.cam.xyz-vP));
+  OUT=vec4(soot*al*(1.-hot*.8)+em*vis,al);
 }`};
 SH.billow={...SH.solid,tex:[],vary:[['vW','vec3'],['vN','vec3'],['vQ','vec3'],['vK','vec4'],['vG','vec4'],['vU','vec3']],vs:`
 float h3(vec3 p){ vec3 q=fract(p*.3183099+.1)*17.; return fract(q.x*q.y*q.z*(q.x+q.y+q.z)); }

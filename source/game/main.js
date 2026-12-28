@@ -68,7 +68,7 @@ const INK_=new Set(['asword','aspear','clink','menhir','boulder','urn','drum','i
 function draws(){
   const E=view.E;tris=0;for(const k in inst){const t=inst[k];let m=B.ms[k];if(!t.n){if(m)m.visible=false;continue}m||=B.mesh(k);m.visible=true;m.geometry.instanceCount=t.n;m.ib.clearUpdateRanges();m.ib.addUpdateRange(0,t.n*20);m.ib.needsUpdate=true}
   G.all.forEach((c,i)=>B.gr[i].visible=hypot(c.c[0]-TO[0],c.c[2]-TO[2])<62&&seen(c.c,c.r,240));
-  B.put('ward',min(10,wards.length),wards.length?wards.slice(0,10).flat():null);B.put('strand',strs);B.put('comet',cmN);B.put('pane',pnN);B.put('beam',bmN);B.put('flash',flN);
+  B.put('rain',1);B.put('ward',min(10,wards.length),wards.length?wards.slice(0,10).flat():null);B.put('strand',strs);B.put('comet',cmN);B.put('pane',pnN);B.put('beam',bmN);B.put('flash',flN);
   swarms=swarms.filter(s=>T-s[3]<s[7]*1.6);swarms.forEach((s,i)=>swA.set(s,i*20));B.put('swarm',swarms.length);
   const bl=blasts.sort((a,b)=>dist(b,E)-dist(a,E)).slice(-(LOW?7:12));B.put('blast',bl.length,bl.length?bl.flat():null);
   packFire();B.put('fire',fbN);

@@ -4,7 +4,7 @@
    The host keeps the score when two beams meet, and when two shots touch.
    ===================================================================== */
 KNOW.rival={id:'rival',n:'Rival',hp:150,c:[1,1,1],k:0,S:1,sp:5,atk:[],rest:[1,1]};wear('mage',LOOK0);wear('rival',[2,2,5,4,2,1,2,3,4,0,4,1]);
-const NAP='lampblack-duel-',VER=7,SITE='https://rush-d.github.io/Lampblack/';let peer=null;
+const NAP='lampblack-duel-',VER=8,SITE='https://rush-d.github.io/Lampblack/';let peer=null;
 // signalling: PeerJS only introduces the two phones. After that they talk directly, or through its relay when a network will not allow it
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
 const inClaude=()=>/claude/i.test(location.hostname)||window.top!==window&&/claude/i.test(document.referrer||'');

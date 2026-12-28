@@ -19,22 +19,21 @@ float endOn(vec3 d){ return abs(d.x*.9658+d.z*.2592); }
 vec3 mist(vec3 d){
   float e=endOn(normalize(vec3(d.x,.0001,d.z)));
   float y=max(d.y,0.);
-  float g=pow(e,9.)*exp(-y*y*5.5);
-  vec3 c=mix(vec3(.013,.024,.034),vec3(.036,.057,.069),pow(e,2.));
-  c=mix(c,vec3(.010,.017,.026),ss(.05,.80,y));
-  c+=vec3(.170,.200,.200)*g;
-  c+=vec3(.30,.20,.10)*pow(e,16.)*exp(-y*y*40.)*.55;
-  return c*(1.-.62*min(U.misc.w,1.));
+  vec3 c=mix(vec3(.0060,.0125,.0185),vec3(.018,.040,.054),pow(e,2.));
+  c=mix(c,vec3(.0050,.0095,.0150),ss(.02,.70,y));
+  c+=vec3(.040,.074,.092)*pow(e,14.)*exp(-y*y*9.);
+  c+=vec3(.034,.056,.066)*pow(e,60.)*exp(-y*y*22.);
+  return c*(1.-.50*min(U.misc.w,1.));
 }
 vec3 skyBase(vec3 d,vec3 L){ return mist(d); }
 vec3 haze(vec3 c,vec3 d,float dist,float h){
-  float k=mix(.0165,.027,exp(-max(h,0.)*.22));
+  float k=mix(.0100,.0190,exp(-max(h,0.)*.22));
   float f=1.-exp(-max(dist-5.5,0.)*k);
   f=max(f,(1.-exp(-max(dist-3.,0.)*.06))*.20*exp(-max(h,0.)*1.8));
   return mix(c,mist(d),sat(f)*.95);
 }
 float airl(vec4 L,vec3 o,vec3 d,float D){ if(L.w<.2){ return 0.; } vec3 q=o-L.xyz; float b=dot(q,d); float s=1./sqrt(max(dot(q,q)-b*b,.05)); return s*(atan((D+b)*s)-atan(b*s))*min(L.w*.09,1.); }
-vec3 lair(vec3 o,vec3 d,float D){ return (U.c0.xyz*airl(U.l0,o,d,D)+U.c1.xyz*airl(U.l1,o,d,D)+U.c2.xyz*airl(U.l2,o,d,D)+U.c3.xyz*airl(U.l3,o,d,D))*.0065; }
+vec3 lair(vec3 o,vec3 d,float D){ return (U.c0.xyz*airl(U.l0,o,d,D)+U.c1.xyz*airl(U.l1,o,d,D)+U.c2.xyz*airl(U.l2,o,d,D)+U.c3.xyz*airl(U.l3,o,d,D))*.0042; }
 `;
 const LIT=`
 vec3 pl(vec4 L,vec3 C,vec3 P,vec3 N){ if(L.w<.2){ return vec3(0.); } vec3 v=L.xyz-P; float d=length(v); float a=sat(1.-d/max(L.w,.01)); return C*(a*a*(.25+.75*max(dot(N,v/max(d,.01)),0.))/(1.+d*d*.045))*.80; }
@@ -399,8 +398,15 @@ void main_(){
   float hub=ss(.17*sz,.08*sz,r);
   st=max(st,hub);
   st2=max(st2,hub);
-  vec3 col=(c*1.35*st+(c*.6+vec3(1.9))*st2)*k0;
-  float al=max(st*.85,ss(.30,.0,r/max(sz,.01)-.55)*.0)*k0;
+  float tw=1.-t;
+  vec2 os=vec2(vQ.x*cos(vB.y)-vQ.y*sin(vB.y),vQ.x*sin(vB.y)+vQ.y*cos(vB.y));
+  float core=exp(-r*r*110.)*tw;
+  float halo=exp(-r*4.4)*ss(1.,.35,r)*tw*tw;
+  float rayn=S(tN,vec2(a*.955+vC.w*3.1,vC.w*7.7+t*.25)).w*.6+S(tN,vec2(a*2.865-vC.w,vC.w*3.3)).w*.4;
+  float raye=pow(rayn,6.)*17.*exp(-r*(4.6+3.*t))*ss(1.,.55,r)*tw;
+  float stk=exp(-abs(os.y)*70.)*exp(-abs(os.x)*4.2)*ss(1.,.7,r)*tw;
+  vec3 col=(c*(halo*1.15+raye*1.25+stk*.8)+(c*.5+vec3(1.1))*core*2.3)*k0;
+  float al=core*.35*k0;
   float k2=step(1.5,vB.w);
   float k1=(1.-k0)*(1.-k2);
   float e=1.-(1.-t)*(1.-t)*(1.-t);
@@ -415,10 +421,10 @@ void main_(){
   float k3=step(2.5,vB.w);
   k2=k2*(1.-k3);
   float rn=S(tN,vec2(a*.955+t*.7,r*.35-U.cam.w*.9+vC.w)).w*.6+S(tN,vec2(a*1.91-t,r*.8-U.cam.w*1.7)).w*.4;
-  float ray=ss(.20+rn*1.15,.12,r);
-  float ray2=ss(.10+rn*.55,.04,r);
-  col+=(c*.95*ray+(c*.8+vec3(.75))*ray2)*k3;
-  al+=ray*.8*k3;
+  float ray=exp(-r*(2.2+rn*2.6))*ss(1.,.45,r);
+  float ray2=exp(-r*r*(46.+rn*40.));
+  col+=(c*.60*ray+(c*.7+vec3(.7))*ray2*1.4)*k3;
+  al+=ray2*.35*k3;
   // the ring that closes on you: thin, and white when the moment has come
   float jag=(S(tN,vec2(a*.955+U.cam.w*.4,U.cam.w*.7)).w-.5)*.05;
   float tr=ss(t*.8+.022,t*.8,abs(r-.88+jag));
@@ -598,48 +604,50 @@ void main_(){
   vec3 hot=mix(vC*2.6,vec3(2.6,2.4,2.1)*max(vC.x,max(vC.y,vC.z))*.8,pow(g,4.)*.35*(1.-vQ.w));
   OUT=vec4(glo(hot*g),0.);
 }`};
-const SKYF=`float spire(float az,float n,float seed,float hi){
-  float c=az*n+seed;
-  float i=floor(c);
-  float f=fract(c);
-  float h=fract(sin(i*91.7+seed*7.3)*4375.5);
-  float h2=fract(sin(i*37.1+seed*3.1)*9871.3);
-  float w=.10+.20*h2;
-  float x=abs(f-.5);
-  float body=step(x,w)*(.35+.50*h);
-  float tip=step(x,w*1.12)*(.35+.50*h+(1.-x/(w*1.12))*(.22+.42*h2));
-  float wall=.20+.10*fract(sin(floor(c*3.)*17.7+seed)*331.7);
-  return max(wall,max(body,tip*step(.35,h)))*hi;
-}
+SH.rain={attr:[['iA','vec4',1]],vary:[['vQ','vec2'],['vC','vec4']],tex:[],vs:COMMON+LIT+`
+float hr(float n){ return fract(sin(n)*43758.5453); }
+void main_(){
+  int id=VID/4; int cr=VID-id*4; float n=f_(id)+1.;
+  vec3 B=vec3(17.,11.,17.);
+  vec3 lk=vec3(.9658,0.,.2592)*sign(dot(U.fw.xyz,vec3(.9658,0.,.2592)));
+  vec3 C=U.cam.xyz+normalize(vec3(U.fw.x,.0001,U.fw.z))*7.+vec3(0.,1.5,0.);
+  float sp=11.+4.*hr(n*3.1);
+  vec3 way=vec3(-.13,-1.,-.07);
+  vec3 p=vec3(hr(n*1.7+.3),hr(n*2.3+1.1),hr(n*4.1+2.7))*B+way*sp*U.cam.w;
+  p=mod(p-C,B)-B*.5+C;
+  vec3 e=p-U.cam.xyz; float d=length(e); e/=d;
+  vec3 ax=normalize(way); vec3 sd=normalize(cross(ax,e));
+  float qx=step(.5,f_(cr))*step(f_(cr),2.5)*2.-1.; float qy=step(1.5,f_(cr));
+  vec3 P=p+sd*qx*max(.0024,d*.00070)+ax*qy*(.26+.22*hr(n*5.3));
+  vQ=vec2(qx,qy);
+  float back=pow(max(dot(e,normalize(lk+vec3(0.,.2,0.))),0.),5.);
+  vC=vec4(vec3(.10,.145,.165)*(.35+1.6*back)+spellLight(p,vec3(0.,1.,0.))*.30+fires(p,vec3(0.,1.,0.))*.10,ss(1.2,3.,d)*ss(15.,9.,d)*step(U.hero.y,p.y+.2));
+  POS=U.vp*vec4(P,1.);
+}`,fs:COMMON+`void main_(){ vec2 q=vec2(min(abs(vQ.x),1.),clamp(vQ.y,0.,1.)); float a=(1.-q.x*q.x)*q.y*(1.-q.y)*4.*clamp(vC.w,0.,1.); OUT=vec4(vC.xyz*a,a*.05); }`};
+const SKYF=`
+float cl_(vec2 q){ vec4 a=S(tN,q*.050+vec2(U.cam.w*.0016,0.)); vec4 b=S(tN,q*.13+vec2(a.x-.5,a.y-.5)*.10-vec2(U.cam.w*.0025,.0)); vec4 c=S(tN,q*.37+vec2(b.x-.5,b.y-.5)*.06); return a.w*.52+b.w*.31+c.w*.17; }
 vec3 skyC(vec3 d){
+  float lx=d.x*.2592-d.z*.9658; float lz=d.x*.9658+d.z*.2592; float gl=1.-.45*min(U.misc.w,1.);
   vec3 c=mist(d);
-  float lx=d.x*.2592-d.z*.9658;
-  float lz=d.x*.9658+d.z*.2592;
-  float gl=1.-.45*min(U.misc.w,1.);
-  // slow cloud, torn along the lane
-  vec2 cq=vec2(lx,lz)/(max(d.y,0.)+.16);
-  vec4 n1=S(tN,cq*.055+vec2(U.cam.w*.0012,0.));
-  vec4 n2=S(tN,cq*.17-vec2(U.cam.w*.0020,0.));
-  float cl=ss(.38,.72,n1.w*.65+n2.w*.35);
-  c*=mix(1.22,.62,cl*ss(.03,.30,d.y));
-  // a moon at each end, so that nobody has it in their eyes alone
-  vec3 M=normalize(vec3(0.,.235,1.));
-  vec3 e=vec3(lx,d.y,abs(lz));
+  vec3 e=vec3(lx,d.y,abs(lz)); vec3 M=normalize(vec3(-.03,.215,1.));
   float mr=acos(clamp(dot(e,M),-1.,1.));
-  vec2 mp=vec2(e.x,e.y-M.y)*6.;
-  float disc=ss(.158,.153,mr);
-  float sea=S(tN,mp*.16+.31).w*.6+S(tN,mp*.45).w*.4;
-  vec3 moon=mix(vec3(.66,.66,.58),vec3(1.05,1.02,.90),ss(.32,.66,sea))*(1.-.35*ss(.4,.8,cl));
-  c=mix(c,moon*gl*1.55,disc*.90);
-  c+=vec3(.30,.31,.27)*exp(-max(mr-.15,0.)*7.)*gl*.62;
-  // other roofs, further and further off
-  float az=atan2(lx,abs(lz))+step(0.,lz)*5.3;
-  float s1=ss(.004,-.004,d.y-spire(az,5.2,3.7,.13));
-  float s2=ss(.004,-.004,d.y-spire(az,3.1,8.1,.12)*.86);
-  vec3 low=mist(vec3(d.x,0.,d.z));
-  c=mix(c,mix(c,low,.55)*.74,s1*ss(-.02,.02,d.y));
-  c=mix(c,low*mix(.42,.66,ss(.25,.0,d.y)),s2*ss(-.02,.02,d.y));
-  c=mix(c,low,ss(.055,-.01,d.y));
+  vec2 q=vec2(lx,lz*.8+step(0.,lz)*7.)/(max(d.y,0.)+.13);
+  float n=cl_(q); float n2=cl_(q+normalize(vec2(lx,lz)+1e-4)*-.35+vec2(.02,.0));
+  float cv=ss(.40,.66,n)*ss(.05,.34,d.y);
+  float near=exp(-mr*3.2); float edge=clamp((n-n2)*3.2+.35,0.,1.);
+  // the moon, scarred, and the ring of lit air round it
+  float disc=ss(.1035,.1005,mr); vec2 mp=vec2(e.x-M.x,e.y-M.y)*9.;
+  float sea=S(tN,mp*.13+.31).w*.6+S(tN,mp*.40).w*.4;
+  vec3 moon=mix(vec3(.40,.50,.55),vec3(1.22,1.27,1.22),ss(.34,.62,sea))*(1.-.35*ss(.070,.102,mr))*1.12;
+  c+=vec3(.13,.21,.25)*exp(-max(mr-.10,0.)*11.)*gl+vec3(.018,.040,.054)*exp(-mr*2.6)*gl;
+  c=mix(c,moon*gl,disc);
+  // torn cloud in front of it, silver where it is thin
+  vec3 dark=vec3(.0040,.0075,.0110)*(.7+.9*n)+vec3(.030,.055,.070)*near;
+  vec3 lin_=vec3(.24,.36,.41)*near*near*pow(edge,2.)*1.7;
+  float thin=mix(1.,.62,disc);
+  c=mix(c,dark+lin_*(1.-cv*.55),cv*.93*thin);
+  c+=vec3(.55,.62,.70)*step(.9965,S(tN,q*.9).x*S(tN,q*.71+.3).y*4.)*0.;
+  vec3 low=mist(vec3(d.x,0.,d.z)); c=mix(c,low,ss(.045,-.01,d.y));
   return c;
 }`;
 const POSTCUT=`  // the instant of impact, cut like a woodblock: two inks and nothing between
@@ -665,7 +673,7 @@ const POSTCUT=`  // the instant of impact, cut like a woodblock: two inks and no
   cutc=mix(cutc,a3,step(2.5,md_));
   cutc=mix(cutc,a4,step(3.5,md_));
   col=mix(col,cutc,step(.5,md_));
-  col=mix(col,vec3(1.,.95,.86),sat(U.fx.x));
+  col=mix(col,vec3(1.,.95,.86),sat(U.fx.x)*.35);
   col=mix(col,vec3(.16,.04,.30),U.post.y*ss(.04,.42,r2)*.85);
 `;
 const UFLOATS=UNI.reduce((a,[,t])=>a+(t=='mat4'?16:4),0),SHM=2048;

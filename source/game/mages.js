@@ -5,13 +5,14 @@ const MAGEB=Object.fromEntries(Object.entries(MAGE0).map(([k,v])=>[k,[v[0],...le
 const HOLD=['al','al2','ll','ll2'],WHOLE=id=>id*17+256*63;
 function dressUp(m,K){const{S:S_,H,C,Q,G,LC,rb=0,cp=0,ht=0,hr=0,bd=0,wd=0,fe=0,X={}}=K,D=mul(C,.62),B_=K.B||[.060,.040,.030],hood=ht==3,mask=ht==7,li=K.li||mixV(Q,[.10,.012,.014],.55);
   HD=HEADS[K.v||(bd==5?'woman':bd==7?'dame':bd==2||bd==6?'elder':S_[0]<.17?'duke':'man')];
+  CLK=cp>0&&cp<5?1:0;
   // what is under everything
   headM(m,S_,{fe,hair:H,eye:LC.map(v=>v*.55+.05),stub:bd==1||bd==2||bd==4?.55:bd==3?.18:0,bald:0,buzz:hr==7,brow:mul(H,.8),glow:K.glow,dark:K.dark});
   if(bd>0&&bd<5&&!mask)beardM(m,bd,H);if(!hood&&hr!=7)hairM(m,hr,H,{flat:ht==1||ht==2,trim:G});
   legs(m,{C:rb==4?mul(C,.5):[.040,.038,.042],B:B_,G,boot:rb==4?.36:.53,straps:rb==3?[.42,.33,.24]:rb==4?[]:[.40]});
   hands(m,S_,{glove:rb==3||rb==0?mul(B_,1.05):null});
   // the coat: its body, then its skirt
-  const W=torW(m);m.tx=rb==3?2:3;surf(m,40,22,(u,v)=>torP(u*2*PI,mix(1.690,1.08,v),.004,fe),(u,v,p)=>mixV(D,C,.75+.25*sin(p[1]*60+sin(u*12)*2)*gs_(p[1]-1.27,.07)),W,{wrap:1,flip:1});
+  const W=torW(m);if(fe){m.tx=rb==3?2:3;surf(m,40,22,(u,v)=>torP(u*2*PI,mix(1.690,1.08,v),.004,fe),(u,v,p)=>mixV(D,C,.75+.25*sin(p[1]*60+sin(u*12)*2)*gs_(p[1]-1.27,.07)),W,{wrap:1,flip:1})}else bodice(m,C,rb==3?2:3);
   const sk={C,D:mul(C,.55),G};m.tx=3;
   if(rb==0){skirt(m,{...sk,y1:.52,r:.335,open:.30,n:14,amp:.026,seed:4,back:.05,dip:.03});coatFront(m,{C,D:mul(C,.8),G,fe,btn:4});collar(m,{C,D:mul(C,.6),G,h:.085,sp:.022,open:.75});mantle(m,{C:mul(C,1.12),D:mul(C,.55),G,tiers:1,L:.135,open:.62})}
   if(rb==1){skirt(m,{...sk,y1:.045,r:.50,open:0,n:22,amp:.040,seed:6,back:.10,nv:20});m.tx=3;skirt(m,{C:mul(C,1.35),D:mul(C,.7),G,y1:.24,r:.44,open:.50,n:17,amp:.034,seed:9,off:.014,back:.10});collar(m,{C:mul(C,1.2),D:li,G,h:.175,sp:.095,open:.80,pts:.12});m.tx=4;m.bn='torso';for(let i=0;i<6;i++){const y=1.50-i*.052;for(const s of[-1,1])m.tube(torP(s*.16,y,.012,fe),torP(-s*.16,y-.040,.012,fe),.0032,.0032,G,5)}for(const s of[-1,1]){m.tx=3;surf(m,3,16,(u,v)=>torP(s*mix(.24,.34,u),mix(1.615,1.19,v),.010+.004*sin(u*PI),fe),()=>G,W,{flip:s>0})}}
