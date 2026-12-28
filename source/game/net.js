@@ -3,7 +3,7 @@
    the caster says what was cast, the one it was cast at says what became of it. So a dodge you saw is a dodge you got.
    The host keeps the score when two beams meet, and when two shots touch.
    ===================================================================== */
-KNOW.rival={id:'rival',n:'Rival',hp:150,c:[1.25,1.25,1.3],k:0,S:1,sp:5,atk:[],rest:[1,1]};wear('mage',LOOK0);wear('rival',[2,2,5,4,2,1,2,3,4,0,4,1]);
+KNOW.rival={id:'rival',n:'Rival',hp:150,c:[1,1,1],k:0,S:1,sp:5,atk:[],rest:[1,1]};wear('mage',LOOK0);wear('rival',[2,2,5,4,2,1,2,3,4,0,4,1]);
 const NAP='lampblack-duel-',VER=5,SITE='https://rush-d.github.io/Lampblack/';let peer=null;
 // signalling: PeerJS only introduces the two phones. After that they talk directly, or through its relay when a network will not allow it
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
@@ -32,7 +32,7 @@ function wire(host,code,k){const F_=()=>{const f=foes[0];return f?.net?f:null},s
     fast(c){NET.f=c;last=0;hear(c)}};
   const watch=setInterval(()=>{if(NET!==me_)return clearInterval(watch);const n=performance.now(),q=n-seen;ev('p');if(document.hidden)return;if(NET.hold){if(n-since>(NET.hold=='aw'?120000:90000))NET.lost('They did not come back');return}if(q>5000)NET.drop()},1000);
   const dial=()=>{if(NET!==me_||NET.hold!='re')return;const ring=()=>{if(NET!==me_||NET.hold!='re')return;try{pend?.close()}catch{}const c=pend=peer.connect(NAP+code,{reliable:true,serialization:'json',metadata:{k:NET.k}});c?.on('open',()=>{if(NET===me_&&NET.hold=='re')NET.take(c)})};try{if(!peer||peer.destroyed)peer=quiet_(null);else if(peer.disconnected)peer.reconnect();peer.open?ring():peer.once('open',ring)}catch{}setTimeout(dial,4000)};
-  const quick=()=>{if(host||NET.f?.open||!peer?.open)return;const c=peer.connect(NAP+code,{reliable:false,label:'fast',serialization:'json',metadata:{k:NET.k,f:1}});c?.on('open',()=>{if(NET===me_)NET.fast(c)});c?.on('error',()=>{})};
+  const quick=()=>{if(host||NET!==me_||NET.f?.open||!peer?.open)return;const c=peer.connect(NAP+code,{reliable:false,label:'fast',serialization:'json',metadata:{k:NET.k,f:1}});c?.on('open',()=>{if(NET===me_)NET.fast(c)});c?.on('error',()=>{})};
   // only the host starts a round, and only the host's score counts
   const sync=()=>{free_();if(NET.done){ev('en',NET.sc);return}NET.rn++;put(NET.c,['go',[NET.sc[0],NET.sc[1],NET.k,OPT.name,OPT.look],NET.rn]);$('find').hidden=true;$('end').hidden=true;begin(2)};
   const round_=()=>{if(!host)return;clearTimeout(nextT);nextT=setTimeout(()=>{if(NET!==me_)return;if(NET.hold){NET.due=1;return}step_r()},2600)},step_r=()=>{NET.due=0;if(NET.sc[0]>1||NET.sc[1]>1){NET.done=1;ev('en',NET.sc);netEnd(NET.sc[0]>NET.sc[1])}else sync()};

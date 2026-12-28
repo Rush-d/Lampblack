@@ -53,7 +53,7 @@ void main_(){
   float a=n3(vQ*1.55+vec3(seed*23.));
   float b=n3(vQ*3.2+vec3(seed*11.,age*.12,3.));
   float inner=max(dot(N,normalize(vU-vW)),0.);
-  float temp=heat*1.10+.75*exp(-vK.w*5.)+.5*inner*heat;
+  float temp=heat*.80+.75*exp(-vK.w*5.)+.5*inner*heat;
   temp-=max(vL_-.42,0.)*2.6*(1.-.72*heat);
   temp+=max(.42-vL_,0.)*1.7*heat;
   float crack=1.-ss(.015,.06,abs(a-.5));
@@ -65,25 +65,32 @@ void main_(){
   if(kind>1.5){ lo_=1.; hi_=3.; }
   float gone=ss(lo_,hi_,age+(seed-.5)*1.2);
   if(b*.55+vL_*.45<gone*1.05){ discard; }
-  vec3 hotc=vec3(3.4,2.9,1.8);
-  vec3 mid=vec3(1.6,.60,.03);
-  vec3 low=vec3(.95,.22,.02);
-  if(vG.z>.5&&vG.z<1.5){ hotc=vec3(2.4,2.7,4.2); mid=vec3(.70,.95,2.9); low=vec3(.12,.07,.60); }
-  if(vG.z>1.5&&vG.z<2.5){ hotc=vec3(3.1,2.1,4.3); mid=vec3(1.6,.65,2.9); low=vec3(.24,.03,.50); }
-  if(vG.z>2.5&&vG.z<3.5){ hotc=vec3(2.8,3.4,1.8); mid=vec3(.72,1.6,.16); low=vec3(.06,.42,.10); }
-  if(vG.z>3.5){ hotc=vec3(3.5,3.2,2.2); mid=vec3(1.75,1.05,.22); low=vec3(.95,.40,.05); }
-  if(vG.z>4.5){ low=vec3(1.45,1.12,.92); }
+  vec3 hotc=vec3(3.8,2.5,1.0);
+  vec3 mid=vec3(1.75,.40,.015);
+  vec3 low=vec3(.50,.045,.006);
+  if(vG.z>.5&&vG.z<1.5){ hotc=vec3(1.5,2.5,4.6); mid=vec3(.10,.50,2.9); low=vec3(.012,.035,.36); }
+  if(vG.z>1.5&&vG.z<2.5){ hotc=vec3(3.0,1.3,4.6); mid=vec3(1.05,.10,2.6); low=vec3(.12,.006,.27); }
+  if(vG.z>2.5&&vG.z<3.5){ hotc=vec3(1.9,3.5,.9); mid=vec3(.24,1.45,.05); low=vec3(.012,.17,.015); }
+  if(vG.z>3.5){ hotc=vec3(3.8,2.9,1.3); mid=vec3(1.8,.78,.06); low=vec3(.42,.11,.008); }
+  if(vG.z>4.5){ low=vec3(.17,.17,.19); }
   float lit=ss(.50,.55,N.y*.5+vL_*.45+.12);
-  vec3 sky=vec3(.50,.36,.42);
-  vec3 smoke=mix(vec3(.035,.03,.05),mix(low*.30+vec3(.05,.045,.07),sky*.6+vec3(.10),gone),lit);
-  if(vG.z>4.5){ smoke=vec3(.86,.72,.60)*mix(mix(.46,.76,ss(-.4,.6,N.y)),1.,lit)*.80; }
+  vec3 sky=vec3(.050,.056,.080);
+  vec3 smoke=mix(vec3(.008,.008,.012),mix(low*.25+vec3(.022,.022,.030),sky*.8+vec3(.012),gone),lit);
+  if(vG.z>4.5){ smoke=vec3(.120,.122,.135)*mix(mix(.46,.76,ss(-.4,.6,N.y)),1.,lit)*.80; }
   smoke=mix(smoke,low*.9,ss(.35,.5,inner)*ss(.05,.2,heat));
   vec3 c=mix(smoke,low,ss(.20-e,.20+e,temp));
   c=mix(c,mid,ss(.38-e,.38+e,temp));
-  c=mix(c,mix(mid*1.1,hotc,.26),ss(.68-e,.68+e,temp));
-  c=mix(c,hotc,ss(1.02-e,1.02+e,temp));
+  c=mix(c,mix(mid*1.1,hotc,.26),ss(.98-e*2.,.98+e*2.,temp));
+  c=mix(c,hotc,ss(1.52-e*3.,1.52+e*3.,temp));
   float rim=dot(N,V);
-  c=mix(c,vec3(.012,0.,.02),ss(.34,.28,rim)*(1.-ss(.5,.9,temp))*(1.-.55*step(4.5,vG.z)));
+  float hot_=ss(.12,.34,temp);
+  float moon_=max(dot(N,U.sun.xyz),0.);
+  c+=(vec3(.085,.11,.17)*moon_*moon_+low*(.10+.9*max(-N.y,0.)*exp(-vK.w*1.4))*(1.-step(4.5,vG.z)))*(1.-hot_)*(.5+.9*b);
+  vec4 cp_=U.vp*vec4(vW,1.);
+  vec2 px_=floor(cp_.xy/cp_.w*vec2(1./U.fw.w,1./(U.fw.w*U.misc.x)));
+  float ig_=fract(52.9829189*fract(dot(px_,vec2(.06711056,.00583715))));
+  float thin=ss(.02,.62,rim+(b-.5)*.55)*(1.-.75*ss(.3,1.7,vK.w))*ss(.8,3.2,length(U.cam.xyz-vW));
+  if(ig_*.30+b*.62+a*.22>mix(thin*.90,1.2,hot_)){ discard; }
   float m=max(c.x,max(c.y,c.z));
   vec3 d=min(c,vec3(1.));
   OUT=vec4(mix(d,vec3(1.),ss(1.6,3.4,m)*.7)+c/max(m,.01)*min(max(m-1.,0.)*.55,1.4),1.);

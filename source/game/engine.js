@@ -23,10 +23,9 @@ vec3 grain(vec3 c,vec3 p){ return max(c*(1.+(fract(sin(dot(p,vec3(12.9898,78.233
 vec3 skyBase(vec3 d,vec3 L){
   float y=max(d.y,0.);
   float g=max(dot(d,L),0.);
-  float warm=.5+.5*dot(normalize(vec3(d.x,.001,d.z)),normalize(vec3(L.x,0.,L.z)));
-  vec3 c=mix(vec3(.105,.085,.30),vec3(.012,.016,.085),ss(0.,.75,y));
-  c=mix(c,mix(vec3(.17,.13,.34),vec3(1.05,.36,.20),ss(.30,1.,warm)),exp(-y*mix(8.,4.6,warm))*.95);
-  c=mix(c,vec3(1.45,.72,.30),sat(pow(g,14.)*.22+pow(g,70.)*.45));
+  vec3 c=mix(vec3(.030,.044,.085),vec3(.003,.005,.013),ss(0.,.70,y));
+  c=mix(c,vec3(.060,.052,.070),exp(-y*9.)*.8);
+  c+=vec3(.16,.22,.36)*(pow(g,10.)*.35+pow(g,60.)*.5);
   return c;
 }
 vec3 haze(vec3 c,vec3 d,float dist,float h){
@@ -34,7 +33,7 @@ vec3 haze(vec3 c,vec3 d,float dist,float h){
   float sw=pow(w,3.);
   float ds=max(dist-U.hero.w,0.);
   float f=(1.-exp(-max(ds-mix(10.,16.,step(.02,U.hero.w)),0.)*.0075))*mix(.50,.66,sw)+(1.-exp(-ds*.05))*.34*exp(-max(h,0.)*.30);
-  return mix(c,mix(vec3(.085,.115,.27),vec3(.62,.34,.30),sw)*(1.-.75*U.misc.w),sat(f));
+  return mix(c,mix(vec3(.012,.019,.036),vec3(.040,.050,.080),sw)*(1.-.35*U.misc.w),sat(f));
 }`;
 const FULL=`void main_(){
   vec2 p=vec2(f_(VID&1)*4.-1.,f_(VID/2)*4.-1.);
@@ -44,7 +43,7 @@ const FULL=`void main_(){
 
 // Spell light falls on everything: ground, grass, stone, cloth
 const LIT=`
-vec3 pl(vec4 L,vec3 C,vec3 P,vec3 N){ if(L.w<.2){ return vec3(0.); } vec3 v=L.xyz-P; float d=length(v); float a=sat(1.-d/max(L.w,.01)); return C*(a*a*(.25+.75*max(dot(N,v/max(d,.01)),0.))/(1.+d*d*.030))*.42; }
+vec3 pl(vec4 L,vec3 C,vec3 P,vec3 N){ if(L.w<.2){ return vec3(0.); } vec3 v=L.xyz-P; float d=length(v); float a=sat(1.-d/max(L.w,.01)); return C*(a*a*(.25+.75*max(dot(N,v/max(d,.01)),0.))/(1.+d*d*.045))*.80; }
 vec3 spellLight(vec3 P,vec3 N){ return pl(U.l0,U.c0.xyz,P,N)+pl(U.l1,U.c1.xyz,P,N)+pl(U.l2,U.c2.xyz,P,N)+pl(U.l3,U.c3.xyz,P,N); }
 vec3 fires(vec3 P,vec3 N){
   vec2 w=P.xz-vec2(-15.45,-22.15);
@@ -60,9 +59,9 @@ vec3 fires(vec3 P,vec3 N){
   float fa=(.35+.65*max(dot(M,a)/sqrt(da+.01),0.))/(1.+da*.16)*ss(110.,20.,da);
   float fb=(.35+.65*max(dot(M,b)/sqrt(db+.01),0.))/(1.+db*.16)*ss(110.,20.,db);
   float fl=.88+.08*sin(U.cam.w*11.+s.x*3.+s.z)+.06*sin(U.cam.w*17.3+s.z*5.);
-  return vec3(3.1,1.25,.36)*(fa+fb)*fl;
+  return vec3(3.3,1.02,.22)*(fa+fb)*fl;
 }
-vec3 dayLight(vec3 N,float sh){ return ((vec3(1.65,.92,.55)*(max(dot(N,U.sun.xyz),0.)*1.6*sh)+vec3(.30,.35,.52)*(.62+.38*N.y)+vec3(.12,.06,.05)*(.5-.5*N.y)))*(1.-.80*U.misc.w); }
+vec3 dayLight(vec3 N,float sh){ return (vec3(.38,.55,.98)*(max(dot(N,U.sun.xyz),0.)*1.5*sh)+vec3(.052,.068,.120)*(.66+.34*N.y)+vec3(.022,.011,.010)*(.5-.5*N.y))*(1.-.45*U.misc.w); }
 vec4 mk(vec4 m,vec2 q,float n){ float k=floor(m.w); float s=fract(m.w)*step(.01,m.z); float r=length(q-m.xy)/max(m.z,.01); float a=ss(1.,.35,r+(n-.5)*.75)*s; return vec4(a*step(k,.5),a*step(.5,k)*step(k,1.5),a*step(1.5,k),0.); }
 vec4 marks(vec2 q,float n){ return min(mk(U.m0,q,n)+mk(U.m1,q,n)+mk(U.m2,q,n)+mk(U.m3,q,n)+mk(U.m4,q,n)+mk(U.m5,q,n),vec4(1.)); }`;
 // Height of the land read from the map in a vertex shader (two bytes, four exact reads, blended)
@@ -135,8 +134,9 @@ void main_(){
   vec4 tl=S(tN,vec2(ri*.173+floor(an)*.0917,ri*.311+floor(an)*.043)+q*.0004);
   vec3 flag=mix(vec3(.165,.160,.215),vec3(.255,.230,.270),tl.w)*(.80+.40*f.w)*(1.-.34*jt);
   float brass=ss(.085,.05,abs(ar-12.5));
-  flag=mix(flag,vec3(.62,.36,.12),brass);
+  flag=mix(flag,vec3(.30,.20,.10),brass);
   slab=mix(slab,flag,inr);
+  slab=mix(vec3(dot(slab,vec3(.33))),slab,.30)*vec3(.44,.47,.54);
   vec3 rock=mix(vec3(.055,.05,.07),vec3(.20,.165,.15),e.w)*(1.-.5*ss(.5,.8,e.z));
   vec3 alb=mix(mix(moss,slab,path),rock,rocky);
   vec4 mm=marks(q,b.w*.6+f.w*.4);
@@ -150,13 +150,15 @@ void main_(){
   // the rose window lies on the floor as a wash of colour, not a drawing
   vec2 lw=vec2(aq.x*.2592-aq.y*.9658,aq.x*.9658+aq.y*.2592);
   float rr=length((lw-vec2(0.,-1.5))*vec2(1.,.78));
-  col+=mix(vec3(1.25,.72,.42),mix(vec3(.34,.42,1.05),vec3(.95,.34,.55),ss(-3.5,3.5,lw.x)),ss(1.,5.,rr))*ss(8.,1.,rr)*(.03+alb*.62)*(1.-.4*U.misc.w);
+  col+=mix(vec3(.22,.30,.58),mix(vec3(.08,.14,.46),vec3(.40,.04,.08),ss(-3.5,3.5,lw.x)),ss(1.,5.,rr))*ss(8.,1.,rr)*(.03+alb*.62)*(1.-.4*U.misc.w);
   // embers still breathing in a fresh scorch
   col+=vec3(2.2,.55,.10)*mm.x*ss(.60,.86,f.z*.5+b.z*.5)*ss(.35,.9,fract(U.m0.w)+.2)*(.6+.4*sin(U.cam.w*2.+q.x*3.+q.y*2.))*.55;
   col+=vec3(.9,.50,.14)*mm.z*(.15+.5*ss(.5,.9,cell));
-  float gl=pow(max(dot(N,normalize(U.sun.xyz+V/dist)),0.),24.)*(.12+mm.y*1.5+path*.25+inr*.8);
-  col+=(fr*.5+spellLight(vP,N)*.55)*inr*pow(1.-max(dot(N,V/dist),0.),2.)*(.35+brass*1.4);
-  col+=(vec3(1.3,.6,.3)*sh*(1.-U.misc.w)+spellLight(vP,N)*.6)*gl;
+  float pud=ss(.50,.66,a.w*.55+b.w*.45);
+  vec3 Nw=normalize(mix(N,vec3(0.,1.,0.),.45+.45*pud));
+  float gl=pow(max(dot(Nw,normalize(U.sun.xyz+V/dist)),0.),mix(28.,150.,pud))*(.5+2.2*pud);
+  col+=(fires(vP,Nw)*.42+spellLight(vP,Nw)*.80)*pow(1.-max(dot(Nw,V/dist),0.),2.2)*(.10+.55*pud+brass*.5);
+  col+=(vec3(.40,.55,.90)*sh*(1.-.4*U.misc.w)+spellLight(vP,N)*.6)*gl;
   OUT=vec4(grain(tone(haze(col,-V/dist,dist,vP.y-U.hero.y)),vP*7.3),1.);
 }`};
 
@@ -224,22 +226,28 @@ void main_(){
   alb*=mix(1.,.72+.5*b.w,cloth);
   alb*=mix(1.,.55+.8*a.w,iron);
   alb=mix(alb,vC.xyz*(.55+.9*b.w),leaf);
-  N=normalize(N+vec3(b.x-.5,b.y-.5,a.x-.5)*(stone*1.1+wax*.15+iron*.4+ink*.9)+vec3(g.x-.5,0.,g.y-.5)*wood*.6);
+  alb=mix(vec3(dot(alb,vec3(.33))),alb,.62)*vec3(.50,.51,.56);
+  N=normalize(N+vec3(b.x-.5,b.y-.5,a.x-.5)*(stone*1.1+wax*.55+iron*.5+ink*.9+cloth*.5)+vec3(g.x-.5,0.,g.y-.5)*wood*.6);
   float frost=vD.y;
   alb=mix(alb,mix(vec3(.06,.18,.36),vec3(.46,.68,.86),ss(.35,.8,b.w*.5+b.z*.5)),frost*.88);
   float sh=shade(vP,normalize(vN)*(1.-2.*back));
   vec3 sl=spellLight(vP,N);
-  vec3 col=alb*(dayLight(N,sh)*.88+sl*1.5+fires(vP,N)*1.2);
-  col+=alb*vec3(1.75,.80,.36)*max(dot(-N,U.sun.xyz),0.)*sh*(leaf*1.5+cloth*.35+wax*.6)*(1.-.8*U.misc.w);
+  vec3 fr=fires(vP,N);
+  vec3 col=alb*(dayLight(N,sh)+sl*1.7+fr*1.3+vec3(.050,.056,.075));
+  col+=alb*vec3(.20,.30,.55)*max(dot(-N,U.sun.xyz),0.)*sh*(leaf*1.5+cloth*.35);
   col+=alb*(spellLight(vP,-N))*(leaf+wax*.6);
   float nv=max(dot(N,V),0.);
   float rim=pow(1.-nv,3.);
   float bk=max(dot(-V,U.sun.xyz),0.);
-  col+=vec3(1.4,.62,.30)*rim*(.12+.85*bk*bk)*(.25+.75*sh)*(1.-.7*leaf)*(1.-.8*U.misc.w)*.8;
+  col+=vec3(.22,.32,.60)*rim*(.35+.65*bk)*(.35+.65*sh)*(1.-.7*leaf)+sl*rim*.55;
+  float mxc=max(vC.x,max(vC.y,vC.z));
+  vec3 hue_=vC.xyz/max(mxc,.001);
+  float ridge=ss(.055,.0,abs(b.w-.5))*ss(.42,.62,a.w);
+  float veins=(ridge*.9+ss(.016,.0,abs(a.z-.5))*.5)*mix(1.,.28,ss(4.,13.,dist));
+  float pulse=.55+.45*sin(U.cam.w*7.+vP.x*2.+vP.z*2.);
+  col=mix(col,alb*(dayLight(N,sh)*1.6+sl*.45+fr)+vec3(.30,.40,.62)*rim*(.12+.5*sh*max(dot(N,U.sun.xyz)+.4,0.))+sl*rim*.10+hue_*veins*pulse*2.1,ink);
   vec3 H=normalize(U.sun.xyz+V);
-  col+=(vec3(1.5,.8,.4)*sh*pow(max(dot(N,H),0.),36.)+sl*pow(max(dot(N,V),0.),6.)*.25)*(iron*.9+wax*.35+frost*1.8+ink*.35);
-  // ink creatures: a wet black body edged with cold light that crawls
-  col+=vec3(.20,.10,.62)*ink*(pow(1.-nv,2.2)*1.1+.7*ss(.66,.86,b.z*.5+a.z*.5)*(.5+.5*sin(U.cam.w*3.+vL.y*6.)));
+  col+=(vec3(.75,.95,1.4)*sh*pow(max(dot(N,H),0.),46.)+(sl*.8+fr*.45)*pow(nv,7.)*.55)*(iron*1.2+wax*.75+wood*.10+stone*.12+frost*1.8+ink*.10)*(.5+.9*b.w);
   col+=vec3(.25,.65,1.2)*frost*(rim*1.3+.10);
   col+=vC.xyz*vC.w*2.6;
   col=mix(col,vec3(2.6,2.2,1.7),vD.z*.85);
@@ -326,21 +334,27 @@ void main_(){
   alb=mix(alb,vec3(.085,.125,.045)*(.55+b.w),moss*.72*(1.-half_));
   alb*=mix(.62,1.,ss(-.5,3.,hgt+a.w*1.2));
   alb=mix(alb,vec3(.018,.014,.016),clamp(vD.y,0.,1.)*ss(.25,.62,a.w*.5+b.w*.5+vD.y*.25)*.92);
+  float glass_=step(.02,vC.w);
+  alb=mix(vec3(dot(alb,vec3(.33))),alb,.34)*vec3(.40,.43,.50);
+  // rain has run down everything here, and the soot with it
+  float run_=S(tN,vec2(q.x*.55,q.y*.035)).w;
+  alb*=1.-.50*ss(.50,.68,run_)*(1.-topf);
   float sh=shade(vP,normalize(vN));
   vec3 sl=spellLight(vP,N);
-  vec3 col=alb*mix(vec3(.80,.86,1.12),vec3(1.),sh)*(dayLight(N,sh)*mix(.70,.92,sh)*mix(.62,1.,ss(0.,7.5,hgt))+sl*1.8+fires(vP,N)*1.5);
+  vec3 fr=fires(vP,N);
+  vec3 col=alb*(dayLight(N,sh)*mix(.75,1.,ss(0.,7.5,hgt))+sl*2.0+fr*1.6);
   // light off the ground, warm from below
-  col+=alb*vec3(.34,.17,.10)*max(-N.y*.5+.35,0.)*(1.-U.misc.w);
   float nv=max(dot(N,V),0.);
-  col+=vec3(1.4,.70,.38)*pow(1.-nv,3.)*sh*.16*(1.-.8*U.misc.w);
+  col+=vec3(.18,.26,.48)*pow(1.-nv,3.)*sh*.30;
   vec3 H=normalize(U.sun.xyz+V);
-  col+=(vec3(1.4,.75,.4)*sh*(1.-U.misc.w)+sl)*pow(max(dot(N,H),0.),26.)*(.10+.22*tile);
+  float wet=.25+.75*ss(.42,.62,run_);
+  col+=vec3(.55,.75,1.2)*sh*pow(max(dot(N,H),0.),38.)*.38*wet+(sl*.7+fr*.35)*pow(nv,8.)*.22*wet;
   // cracks that glow while the blow is still in them
   float cr=ss(.022,.0,abs(a.w-.5))*ss(.0,.25,vD.z);
   col+=vec3(3.,.95,.18)*cr*vD.z*2.2;
   float bk_=ss(9.,24.,dist);
-  col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(.62,.62,.98),.34*bk_)*(1.-.22*bk_);
-  col+=vC.xyz*max(vC.w,0.)*2.6;
+  col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(.62,.72,1.),.34*bk_)*(1.-.30*bk_);
+  col+=vC.xyz*max(vC.w,0.)*1.7*(.35+.9*b.w);
   OUT=vec4(grain(tone(haze(col,-V,dist,hgt)),vP*5.),1.);
 }`};
 SH.depth={dep:1,attr:SH.solid.attr,vary:[['vZ','float']],tex:[],
@@ -392,38 +406,52 @@ void main_(){
   float dist=length(V);
   V=V/dist;
   N=N*(1.-2.*step(dot(N,V),0.));
-  /* Drawn, not modelled: two flat tones with a printed edge between them, one hard highlight, one warm line of sun */
+  /* cloth, hide, iron and skin: each takes the light its own way */
   float en=step(1.5,vD.y);
   float frost=vD.y*(1.-en);
   float fl=S(tN,vec2(vP.x+vP.z*.4,vP.y*1.2-U.cam.w*.9)*.34).w*.55+S(tN,vec2(vP.z-vP.x*.3,vP.y*1.5-U.cam.w*1.4)*.62).w*.45;
   if(en>.5&&fl<.30&&dot(N,V)<.45){ discard; }
-  float gold=step(3.5,vL.w)*step(vL.w,4.5);
-  vec3 alb=mix(vC.xyz,mix(vec3(.16,.42,.78),vec3(.72,.92,1.),step(.5,fract(vL.y*2.7+vL.x*1.9))),frost*.85);
-  // printing ink is stronger than paint
-  float am=max(alb.x,max(alb.y,alb.z));
-  alb*=mix(.42,.86,ss(.55,.98,min(alb.x,min(alb.y,alb.z))/max(am,.01)));
-  float gy_=dot(alb,vec3(.33));
-  alb=max(vec3(0.),vec3(gy_)+(alb-vec3(gy_))*1.22);
-  float sh=shade(vP,N);
+  float mt=vL.w;
+  float skin=step(mt,.5);
+  float hide=step(.5,mt)*step(mt,2.5);
+  float cloth=step(2.5,mt)*step(mt,3.5);
+  float iron=step(3.5,mt)*step(mt,4.5);
+  float bone=step(4.5,mt);
+  float an=atan2(vL.z,vL.x);
+  vec4 a=S(tN,vec2(vL.x+vL.z*.6,vL.y+vL.z*.3)*.85);
+  vec4 b=S(tN,vec2(vL.x-vL.z*.8,vL.y*.95+vL.x*.2)*5.2);
+  vec4 f=S(tN,vec2(an*.62,vL.y*.115+.3));
+  vec4 f2=S(tN,vec2(an*1.55+.4,vL.y*.21));
+  float fold=f.w*.6+f2.w*.4;
+  vec3 alb=vC.xyz;
+  alb=max(vec3(0.),mix(vec3(dot(alb,vec3(.33))),alb,mix(.78,.92,cloth)));
+  // worn thin on the folds, black in the hollows, and filthy at the hem
+  alb*=mix(1.,(.30+1.05*fold)*(.72+.55*b.w)*mix(.34,1.,ss(.02,.95,vL.y+(a.w-.5)*.5)),cloth);
+  alb*=mix(1.,.40+.85*a.w+.35*(b.w-.5),hide);
+  alb*=mix(1.,.45+.9*a.w,iron);
+  alb*=mix(1.,.60+.6*a.w,bone);
+  alb*=mix(1.,.80+.3*a.w,skin);
+  alb=mix(alb,mix(vec3(.10,.22,.40),vec3(.60,.80,.95),b.w),frost*.8);
+  vec3 up=vec3(0.,1.,0.);
+  vec3 tg=normalize(cross(up,N)+vec3(.0001,0.,0.));
+  N=normalize(N+tg*((f.x-.5)*1.5+(f2.x-.5)*.8)*cloth+vec3(b.x-.5,b.y-.5,a.x-.5)*(cloth*.32+hide*.55+iron*.35+bone*.3+skin*.10));
+  float sh=shade(vP,normalize(vN));
   vec3 sl=spellLight(vP,N);
+  vec3 fr=fires(vP,N);
   float nv=max(dot(N,V),0.);
-  vec4 cp=U.vp*vec4(vP,1.);
-  vec2 px=cp.xy/cp.w*vec2(1./U.fw.w,1./(U.fw.w*U.misc.x));
-  vec2 hp=vec2(px.x+px.y,px.x-px.y)*.235;
-  float dot_=length(fract(hp)-.5);
-  // the key light sits over the reader's shoulder, so faces stay readable whichever way they run
-  vec3 K_=normalize(V*.62+vec3(-.25,.85,.10));
-  float li=(dot(N,K_)*.5+.5)*(.80+.20*sh);
-  float lit=ss(.53,.60,li)*.72+ss(.70,.78,li)*.28;
-  vec3 dark=alb*mix(vec3(.24,.22,.46),vec3(.42,.32,.42),N.y*.5+.5)+vec3(.004,.004,.018);
-  vec3 lite=alb*vec3(1.16,1.04,.94);
-  vec3 col=mix(dark,lite,lit)*(1.-.35*U.misc.w);
-  col+=alb*(sl*.8+fires(vP,N)*.55);
-  vec3 H=normalize(K_+V);
-  col+=vec3(.95,.86,.70)*ss(.955-.04*gold,.975-.03*gold,dot(N,H))*(.10*(1.-step(2.5,vL.w)*step(vL.w,3.5))+.85*gold+.5*frost);
-  float rim=ss(.60,.74,1.-nv)*ss(-.35,.25,dot(N,U.sun.xyz));
-  col=mix(col,vec3(1.45,.86,.48),rim*.62*(1.-.4*U.misc.w));
-  col+=vA*step(.62,1.-nv)*.16;
+  // the moon behind, the fires to either side, and just enough from where you stand to read a face
+  vec3 K_=normalize(V*.55+vec3(-.45,.75,.15));
+  float w=dot(N,K_)*.5+.5;
+  vec3 col=alb*(dayLight(N,sh)*1.25+sl*1.55+fr*1.45+mix(vec3(.030,.034,.058),vec3(.36,.38,.47),w*w*w)*(1.-.30*U.misc.w));
+  col+=alb*skin*vec3(.20,.055,.03)*w;
+  vec3 H=normalize(U.sun.xyz+V);
+  vec3 H2=normalize(K_+V);
+  float gs=mix(18.,70.,iron);
+  float sp=pow(max(dot(N,H2),0.),gs)*.55+pow(max(dot(N,H),0.),gs)*sh*1.3;
+  col+=(vec3(.62,.74,1.)*sp+(sl*1.1+fr*.7)*pow(nv,9.)*.5)*(iron*1.5+hide*.30+bone*.30+skin*.12+cloth*.035+frost)*mix(vec3(1.),alb*2.4,iron*.6);
+  float edge=pow(1.-nv,3.2);
+  col+=vec3(.42,.60,1.05)*edge*ss(-.35,.55,dot(N,U.sun.xyz))*(.65+.35*sh)*mix(1.,.45,skin);
+  col+=(vA*.13+sl*.7)*edge;
   col+=vC.xyz*vC.w*2.0;
   col=mix(col,vec3(2.4,2.2,1.9),vD.z*.92);
   float n=S(tN,vec2(vL.x-vL.z*.8,vL.y*.9+vL.x*.4)*.9).w;
@@ -437,7 +465,7 @@ void main_(){
   ec*=mix(1.,.55,ss(.55,.15,1.-nv)*(1.-yel));
   ec=mix(ec,vec3(4.5,4.3,3.9),pale_);
   col=mix(col,ec,en);
-  OUT=vec4(tone(haze(col,-V,dist*.30,vP.y-U.hero.y))+over(vC.xyz*vC.w*2.0*(1.-en)+ec*.45*en),1.);
+  OUT=vec4(tone(haze(col,-V,dist*.45,vP.y-U.hero.y))+over(vC.xyz*vC.w*2.0*(1.-en)+ec*.45*en),1.);
 }`};
 // the ink line: the same body a little fatter, keeping only the side that faces away
 const INKFS=COMMON+LIT+`
@@ -580,9 +608,9 @@ void main_(){
   float az=atan2(d.x,-d.z);
   vec2 uv=vec2(az*.1591549+.5,clamp(pow(asin(clamp(d.y,0.,1.))*.63662,.6667),.002,.996));
   vec4 pan=SL(tP,vec2(uv.x,FY(uv.y)),0.);
-  vec3 c=pan.xyz*pan.xyz*1.05;
+  vec3 c=pan.xyz*pan.xyz*.9;
   float g=max(dot(d,L),0.);
-  c+=vec3(1.6,.80,.34)*(pow(g,mix(900.,3000.,step(.02,U.hero.w)))*6.+pow(g,mix(160.,420.,step(.02,U.hero.w)))*.8)*(1.-pan.w)*mix(1.,.8,step(.02,U.hero.w));
+  c+=vec3(.30,.42,.70)*(pow(g,mix(900.,3000.,step(.02,U.hero.w)))*6.+pow(g,mix(160.,420.,step(.02,U.hero.w)))*.8)*(1.-pan.w)*mix(1.,.8,step(.02,U.hero.w));
   // stars come out overhead; a pale moon with a broken ring
   vec2 sq=d.xz/(1.+d.y)*46.;
   vec2 si=floor(sq);
@@ -600,7 +628,7 @@ void main_(){
   c+=vec3(.50,.46,.75)*ring*.55*(1.-pan.w);
   c+=vec3(.20,.20,.42)*exp(-max(mr-.10,0.)*9.)*.55;
   c*=max(1.-.86*U.misc.w,0.);
-  c+=vec3(.10,.05,.22)*U.misc.w*.45*ss(1.14,.98,U.misc.w);
+  
   c=mix(c,haze(c,d,400.,0.),step(d.y,0.));
   OUT=vec4(grain(tone(c),d*913.7)+vec3(1.,.985,.94)*over(c).x*1.8,1.);
 }`};
@@ -658,7 +686,7 @@ void main_(){
   // thin high streaks
   vec2 ci=d.xz/(d.y+.12);
   float cir=ss(.55,.95,n3(vec3(ci.x*1.2+ci.y*.4,ci.y*5.,1.))*.6+n3(vec3(ci.x*4.,ci.y*15.,4.))*.4);
-  c=mix(c,vec3(.85,.88,.95),cir*.16*ss(.05,.3,d.y));
+  c=mix(c,vec3(.10,.13,.20),cir*.30*ss(.05,.3,d.y));
   float al=0.;
   float t0=900./max(d.y,.012);
   float t1=min(3000./max(d.y,.012),t0+26000.);
@@ -675,7 +703,7 @@ void main_(){
         float lum=exp(-sh*.95);
         float hh=sat((p.y-900.)/1600.);
         float g=max(dot(d,L),0.);
-        vec3 lc=mix(vec3(.105,.085,.215)*(.7+.7*hh),vec3(.95,.34,.20),pow(g,3.)*.62)+vec3(1.25,.52,.26)*lum*(.55+1.1*pow(g,3.));
+        vec3 lc=vec3(.010,.014,.026)*(.6+.8*hh)+vec3(.16,.21,.33)*lum*(.35+1.3*pow(g,4.));
         float ab=1.-exp(-de*dt*.02);
         acc+=lc*ab*tr;
         tr*=1.-ab;
@@ -722,7 +750,7 @@ void main_(){
       float nl=sat(dot(n,L)*.9+.1);
       vec3 m=alb*(vec3(1.6,1.25,.80)*nl*1.55*sat(.45+ao)+vec3(.28,.40,.58)*(.4+.6*n.y)*ao*.85);
       float sw=pow(max(dot(d,L),0.),3.);
-      vec3 air=mix(vec3(.13,.115,.27),vec3(1.05,.46,.25),sw);
+      vec3 air=mix(vec3(.022,.032,.060),vec3(.10,.12,.18),sw);
       float fog=(1.-exp(-(t-1000.)*.00024))*.85+exp(-h*.013)*.42*(.6+.8*n3(vec3(p*.006,h*.01)));
       m=mix(m,air*1.05,sat(fog));
       c=mix(c,m,cov);
@@ -801,12 +829,12 @@ void main_(){
   float bd=sat(1.-r);
   float kk=n.w*.6+m.w*.4;
   float sm=ss(.30+u*.30,.80+u*.20,kk*.8+bd*.5)*sat(bd*1.8)*ss(1.,.45,u)*ss(0.,.08,u);
-  vec3 lit=vC.xyz*(vec3(1.1,.50,.26)*(.3+.8*sat(vQ.y*.4+.5+(kk-.5)))*(1.-.8*U.misc.w)+vec3(.12,.12,.28)+spellLight(vP,vec3(0.,1.,0.))*1.1);
+  vec3 lit=vC.xyz*(vec3(.12,.16,.26)*(.3+.8*sat(vQ.y*.4+.5+(kk-.5)))+vec3(.03,.035,.055)+spellLight(vP,vec3(0.,1.,0.))*1.1);
   col+=lit*f2;
   al+=sm*vC.w*f2;
   // 3 mote: a four-pointed star that twinkles
   float f3=step(2.5,k)*step(k,3.5);
-  float st=ss(1.,0.,abs(vQ.x)*abs(vQ.y)*26.+r*1.0)+.35*exp(-r*7.);
+  float st=exp(-r*14.)*1.5+.22*exp(-r*4.)*ss(1.,.6,r);
   col+=(vC.xyz*st*1.6+vec3(2.)*exp(-r*40.))*(1.-u)*ss(0.,.12,u)*(.65+.35*sin(U.cam.w*13.+sd*60.))*f3;
   // 4 flake: ash, petal, shard
   float f4=step(3.5,k)*step(k,4.5);
@@ -896,18 +924,19 @@ void main_(){
   vec4 b=S(tN,vec2(u*1.25-t*2.6+sd*1.7,vQ.x*.24-sd));
   float n=a.w*.62+b.w*.38;
   float px=max(fwidth(vQ.x),.02);
-  float eat=(n-.36)*(.10+u*1.9)+u*u*.55;
+  float eat=(n-.36)*(.34+u*2.6)+u*u*.50;
   float d=1.-x-max(eat,0.);
   float rim=ss(0.,px*1.6+.02,d);
   float body=ss(.0,px*2.+.06,d-.20-u*.10);
-  float core=ss(.0,px*2.+.10,d-.55-u*.42);
+  float core=ss(.0,px*2.+.10,d-.62-u*.40);
   vec3 c=vC.xyz;
-  vec3 deep=c*vec3(.30,.20,.42);
-  vec3 lite=mix(c,vec3(max(c.x,max(c.y,c.z))),.34)*1.25;
-  vec3 col=mix(deep,mix(c*1.05,lite,ss(.45,.95,d)),body);
+  vec3 deep=c*.045;
+  float lip=ss(.0,.10,d)*ss(.30,.12,d);
+  vec3 lite=mix(c,vec3(max(c.x,max(c.y,c.z))),.16)*1.35;
+  vec3 col=mix(deep+c*lip*.55,mix(c*.80,lite,ss(.45,.95,d)),body);
   col=mix(col,vec3(2.6,2.7,2.8),core);
   float al=rim*(1.-ss(.78,1.,u));
-  OUT=vec4(glo(col)*al,al*mix(.62,.92,body));
+  OUT=vec4(glo(col)*al,al*mix(.88,.94,body));
 }`};
 /* A beam: a rope of light under pressure. A white heart, a fast current, two strands wound round it, and a frayed skin. iA=(from, half width) iB=(to, power 0..1) iC=(colour, seed) iM=(length, kind, age, 0) kind 1 is only the line of sight before it */
 SH.beam={attr:[['iA','vec4',1],['iB','vec4',1],['iC','vec4',1],['iM','vec4',1]],vary:[['vQ','vec4'],['vC','vec4'],['vM','vec4']],tex:['tN'],blend:1,strip:1,
@@ -944,28 +973,34 @@ void main_(){
   float w=(.30+.16*mouth)*(1.+.26*knot+.07*sin(t*52.-m*2.3)+.55*ss(1.1,.0,left)+.9*exp(-vM.z*13.))*pw;
   float wob=((a.x-.5)*.30+.06*sin(m*1.1-t*19.))*mouth;
   float r=abs(x+wob)/max(w,.01);
-  float heart=ss(.34,.20,r+(b.w-.5)*.30);
-  float hot=ss(.66,.26,r+(b.w-.5)*.75);
-  float skin=ss(1.30,.86,r+(a.w-.5)*1.05);
-  float fila=ss(.56,.72,b.w)*ss(2.1,.7,r);
-  float q=m*1.25-t*21.;
-  float R0=.74*(.35+.65*mouth)*(.6+.4*pw);
-  float th=.045+.03*b.w;
-  float l1=ss(th,.0,abs(x-sin(q)*R0))*(.62+.38*cos(q));
-  float l2=ss(th,.0,abs(x-sin(q+2.094)*R0))*(.62+.38*cos(q+2.094));
-  float l3=ss(th*.6,.0,abs(x-sin(m*2.3-t*33.)*R0*1.42))*(.5+.5*cos(m*2.3-t*33.));
-  float bolt=ss(.055,.0,abs(x-(g.x-.5)*3.6*mouth))*step(.52,fract(sin(floor(t*17.)*12.99+vC.w)*437.5));
-  float halo=exp(-r*r*.34)*ss(2.,1.2,abs(x));
-  vec3 col=c*vec3(.26,.20,.42)*skin;
-  col=mix(col,c*1.05,ss(1.12,.62,r+(a.w-.5)*.9));
-  col+=c*.75*fila;
-  col=mix(col,c*1.25+vec3(.42),hot*.9);
+  float heart=ss(.25,.12,r+(b.w-.5)*.26);
+  float hot=ss(.55,.20,r+(b.w-.5)*.80);
+  float flesh_=ss(1.02,.62,r+(a.w-.5)*1.25);
+  // the outside of it is burnt black, torn into tongues, and lit along the tear
+  float grow=.16+.84*ss(.0,3.4,m);
+  float tongue=r/grow+(a.w-.5)*2.1+(b.w-.5)*.9;
+  float black=ss(1.95,1.55,tongue);
+  float tear=ss(1.95,1.72,tongue)*ss(1.42,1.62,tongue);
+  float fila=ss(.56,.70,b.w)*ss(1.9,.6,r);
+  float q=m*1.05-t*24.;
+  float R0=.80*(.30+.70*mouth)*(.6+.4*pw);
+  float th=.034+.05*b.w;
+  float w1=ss(th,.0,abs(x-sin(q)*R0-(a.x-.5)*.5))*(.55+.45*cos(q));
+  float w2=ss(th,.0,abs(x-sin(q+2.6)*R0-(a.y-.5)*.5))*(.55+.45*cos(q+2.6));
+  vec4 g2=S(tN,vec2(m*.17+t*.9,vC.w+floor(t*23.)*.219));
+  float bolt=ss(.050,.0,abs(x-(g.x-.5)*4.2*mouth))*step(.38,fract(sin(floor(t*17.)*12.99+vC.w)*437.5))+ss(.034,.0,abs(x-(g2.y-.5)*4.6*mouth))*step(.45,fract(sin(floor(t*23.)*7.31+vC.w)*437.5));
+  float halo=exp(-r*r*.30)*ss(2.,1.1,abs(x));
+  vec3 col=c*.02*black;
+  col+=c*tear*1.05;
+  col=mix(col,c*1.05*(.55+.9*a.w),flesh_);
+  col+=c*.7*fila*flesh_;
+  col=mix(col,c*1.5+vec3(.22),hot*.92);
   col=mix(col,vec3(2.9,2.95,3.),heart);
-  col+=(c*.8+vec3(.25))*knot*hot;
-  vec3 cord=c*1.15+vec3(.45);
-  col+=cord*(l1+l2)*1.15*(1.-heart)+cord*l3*.7+(c+vec3(.9))*bolt*.9*(1.-heart);
-  col+=c*halo*.34;
-  float al=sat(skin*.86+heart+(l1+l2)*.5+l3*.25);
+  col+=(c*.9+vec3(.25))*knot*hot;
+  col=mix(col,c*.02,max(w1,w2)*(1.-heart)*.85);
+  col+=(c*1.3+vec3(.9))*bolt*1.15*(1.-heart);
+  col+=c*halo*.26;
+  float al=sat(max(black*.90,flesh_)+heart+bolt*.3);
   float sight=step(.5,vM.y)*step(vM.y,1.5);
   float ln=ss(.60,.0,abs(x));
   float dash=.35+.65*step(.45,fract(m*1.1-t*3.2));
@@ -1032,12 +1067,22 @@ void main_(){
   float N=vB.z;
   vec3 c=vC.xyz;
   float k0=step(vB.w,.5);
-  float sp=pow(abs(cos(a*N*.5)),7.);
-  float sz=mix(.55,1.,ss(0.,.25,t))*(1.-t*t);
-  float st=ss(.05,-.02,r-(.13+.80*sp)*sz);
-  float st2=ss(.04,-.02,r-(.07+.52*sp)*sz);
-  vec3 col=(c*1.1*st+vec3(2.6)*st2)*k0;
-  float al=st*.85*k0;
+  float cells=N*3.+5.;
+  float qa_=(a*.1591549+.5)*cells;
+  float id=floor(qa_);
+  float r1=S(tN,vec2(id*.137+vC.w*3.1,vC.w*7.7)).z;
+  float r2=S(tN,vec2(id*.211+vC.w*5.3,vC.w*2.9+.4)).x;
+  float sz=mix(.45,1.,ss(0.,.18,t))*(1.-t*t*t);
+  float len_=(.16+1.15*ss(.38,.70,r1))*sz;
+  float off=abs(fract(qa_)-.5-(r2-.5)*.4);
+  float need=ss(.02,.12,t)*.35*r;
+  float st=ss(.0,.06,(.46*(1.-r/max(len_,.01)))-off)*step(need,r+.001);
+  float st2=ss(.0,.05,(.27*(1.-r/max(len_*.80,.01)))-off);
+  float hub=ss(.17*sz,.08*sz,r);
+  st=max(st,hub);
+  st2=max(st2,hub);
+  vec3 col=(c*1.35*st+(c*.6+vec3(1.9))*st2)*k0;
+  float al=max(st*.85,ss(.30,.0,r/max(sz,.01)-.55)*.0)*k0;
   float k2=step(1.5,vB.w);
   float k1=(1.-k0)*(1.-k2);
   float e=1.-(1.-t)*(1.-t)*(1.-t);
@@ -1052,14 +1097,15 @@ void main_(){
   float k3=step(2.5,vB.w);
   k2=k2*(1.-k3);
   float rn=S(tN,vec2(a*.955+t*.7,r*.35-U.cam.w*.9+vC.w)).w*.6+S(tN,vec2(a*1.91-t,r*.8-U.cam.w*1.7)).w*.4;
-  float ray=ss(.46+rn*.95,.40,r)*ss(.36,.44,r+.02);
-  float ray2=ss(.36+rn*.62,.36,r)*ss(.36,.42,r+.03);
+  float ray=ss(.20+rn*1.15,.12,r);
+  float ray2=ss(.10+rn*.55,.04,r);
   col+=(c*.95*ray+(c*.8+vec3(.75))*ray2)*k3;
   al+=ray*.8*k3;
   // the ring that closes on you: thin, and white when the moment has come
-  float tr=ss(t+.025,t,abs(r-.88));
+  float jag=(S(tN,vec2(a*.955+U.cam.w*.4,U.cam.w*.7)).w-.5)*.05;
+  float tr=ss(t*.8+.022,t*.8,abs(r-.88+jag));
   float ti=ss(t*.45+.02,t*.45,abs(r-.88));
-  float dk=ss(t+.10,t+.02,abs(r-.88));
+  float dk=ss(t+.07,t+.01,abs(r-.88+jag));
   col+=(c*1.15*tr+vec3(2.0)*ti*vB.y)*k2;
   al+=max(dk*.55,tr)*k2;
   OUT=vec4(glo(col),sat(al));
@@ -1223,8 +1269,9 @@ void main_(){
   float hit=distance(N,normalize(vM.xyz+vec3(0.,.0001,0.)));
   float ripple=ss(.16,.0,abs(hit-(1.-vM.w)*2.2))*vM.w;
   float up=mix(ss(1.62,1.35,y),1.,step(.999,vC.w));
-  vec3 pane=mix(vC.xyz,mix(vec3(1.4,.45,.18),vec3(.35,.65,1.5),n.w),.45);
-  vec3 col=pane*(.05+.10*w.w+pow(1.-nv,3.)*.85)+vC.xyz*rib*(.55+.6*pow(1.-nv,2.))+vec3(2.)*ripple*(.4+rib)+vC.xyz*ripple*1.5;
+  vec3 pane=vC.xyz*(.5+.7*n.w);
+  float crk=ss(.030,.0,abs(w.w-.5));
+  vec3 col=pane*(.03+.06*w.w+pow(1.-nv,4.)*1.1)+vC.xyz*rib*(.22+.75*pow(1.-nv,2.))+vC.xyz*crk*.8+vec3(2.)*ripple*(.4+rib)+vC.xyz*ripple*1.5;
   float born=ss(0.,.12,fract(vC.w*.999)*1.3-y*.42);
   OUT=vec4(glo(col*.62)*up*born,.05*up*born);
 }`};
@@ -1371,10 +1418,13 @@ void main_(){
   vec3 gl=SL(tB,vec2(q.x,FY(q.y)),0.).xyz*.25;
   gl=vec3(1.)-exp(-gl);
   col=1.-(1.-col)*(1.-clamp(gl*vec3(.95,.86,.92),vec3(0.),vec3(1.)));
-  col=mix(col,col*col*(3.-2.*col),.26);
+  col=mix(col,col*col*(3.-2.*col),.40);
   float lum=dot(col,vec3(.3,.55,.15));
-  col=mix(vec3(lum),col,1.12);
-  col*=1.-(.30-.18*step(.02,U.hero.w)+.35*U.misc.w)*r2;
+  col=mix(vec3(lum),col,mix(.86,1.12,ss(.25,.8,max(col.x,max(col.y,col.z)))));
+  col*=mix(vec3(.84,.96,1.14),vec3(1.05,1.,.93),ss(.02,.55,lum));
+  col=max(col-vec3(.010),vec3(0.))*1.03;
+  col*=1.-1.05*ss(.10,.62,r2);
+  col+=(fract(sin(dot(vQ*vec2(913.,701.)+fract(U.cam.w)*vec2(3.1,7.7),vec2(12.9898,78.233)))*43758.5453)-.5)*.022;
   // the instant of impact, cut like a woodblock: two inks and nothing between
   float md_=floor(U.fx.y);
   float lum2=ss(.30,.46,lum+(SL(tN,q*vec2(3.,2.),0.).w-.5)*.22);
