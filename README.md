@@ -1,6 +1,6 @@
 # Lampblack
 
-Version: Duel of Two Tables
+Version: Duel of Crossed Beams
 
 One file: open index.html to play. Online duels ("Duel a friend") work once it is served over https, for example with GitHub Pages.
 
