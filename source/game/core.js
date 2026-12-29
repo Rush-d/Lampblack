@@ -7,7 +7,6 @@ const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1
 const qa=(x,y,z,a)=>{const s=sin(a/2);return[x*s,y*s,z*s,cos(a/2)]},qyp=(yaw,p=0,r=0)=>qm(qm(qa(0,1,0,-yaw),qa(1,0,0,p)),qa(0,0,1,r)),qv=(q,v)=>{const c=cross(q,v),d=add(c,v,q[3]),e=cross(q,d);return add(v,e,2)},qi=q=>[-q[0],-q[1],-q[2],q[3]];
 const aim=(yaw,p)=>[sin(yaw)*cos(p),sin(p),-cos(yaw)*cos(p)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SUN=norm([.40,.50,-.76]);
+const SUN=norm([.34,.88,.30]);
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
-/* ---------- the sea floor: one height array, used by the picture and by collisions ---------- */

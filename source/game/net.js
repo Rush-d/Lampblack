@@ -3,8 +3,8 @@
    the caster says what was cast, the one it was cast at says what became of it. So a dodge you saw is a dodge you got.
    The host keeps the score when two beams meet, and when two shots touch.
    ===================================================================== */
-KNOW.rival={id:'rival',n:'Rival',hp:150,c:[1,1,1],k:0,S:1,sp:5,atk:[],rest:[1,1]};wear('mage',LOOK0);wear('rival',[2,2,5,4,2,1,2,3,4,0,4,1]);
-const NAP='lampblack-duel-',VER=8,SITE='https://rush-d.github.io/Lampblack/';let peer=null;
+wear('mage',LOOK0);wear('rival',[2,0,3,4,1,1,0,3,1,2,0,1]);for(const k of['hexer','ashen','dame'])wear(k,KNOW[k].look);
+const NAP='lampblack-duel-',VER=9,SITE='https://rush-d.github.io/Lampblack/';let peer=null;
 // signalling: PeerJS only introduces the two phones. After that they talk directly, or through its relay when a network will not allow it
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
 const inClaude=()=>/claude/i.test(location.hostname)||window.top!==window&&/claude/i.test(document.referrer||'');
@@ -12,16 +12,15 @@ const awake_=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{
 const seat=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem('lb-seat')||'null');v?sessionStorage.setItem('lb-seat',JSON.stringify(v)):sessionStorage.removeItem('lb-seat')}catch{}return null};
 // these are about the match itself; everything else belongs to one round, and is ignored in any other
 const OUT=new Set(['hi','go','en','p','aw','bk','by','m2','full','vr']);
-function stepNet(f,dt){f.t+=dt;f.hit=damp(f.hit,0,9,dt);f.shh=damp(f.shh||0,0,4,dt);f.u.hurt=damp(f.u.hurt,0,12,dt);f.roll=max(0,(f.roll||0)-dt);
-  const s=f.net;s.a+=dt;if(S.cin&&S.cin.f==f){}else if(f.hp>0){const a=min(.16,s.a),g=add(s.q,s.v,a);if(g[1]<FL)g[1]=FL;g[0]=clamp(g[0],-HX,HX);f.q=mixV(f.q,g,dist(f.q,g)>4?1:1-exp(-17*dt));f.v=s.v;f.yaw=turn(f.yaw,s.y,16,dt)}else{f.v[1]-=21*dt;f.q=add(f.q,f.v,dt);if(f.q[1]<FL){f.q[1]=FL;f.v=[0,0,0];if(f.pn!='down')pose(f,'down',99,200,.8)}}
-  f.fl=FL;if(f.wl){f.wl.y=damp(f.wl.y,1,11,dt);f.wl.sh=damp(f.wl.sh,0,8,dt)}stepBeam(f,dt);if(f.pt&&T>f.pt){f.pt=0;if(f.hp>0)act(f.u)}bodyF(f,dt)}
+function stepNet(f,dt){f.t+=dt;f.hit=damp(f.hit,0,9,dt);f.roll=max(0,(f.roll||0)-dt);const s=f.net;s.a+=dt;if(f.hp>0){const a=min(.16,s.a),g=add(s.q,s.v,a);if(g[1]<FL)g[1]=FL;g[0]=clamp(g[0],-HX,HX);f.q=mixV(f.q,g,dist(f.q,g)>4?1:1-exp(-17*dt));f.v=s.v;f.yaw=turn(f.yaw,s.y,16,dt)}else{f.v[1]-=21*dt;f.q=add(f.q,f.v,dt);if(f.q[1]<FL){f.q[1]=FL;f.v=[0,0,0]}if(f.t>1.7)f.fade=min(1.05,(f.t-1.7)*.9)}
+  if(f.wl){f.wl.y=damp(f.wl.y,1,13,dt);f.wl.sh=damp(f.wl.sh,0,8,dt)}stepBeam(f,dt);bodyF(f,dt)}
 
 /* ---------- the wire ---------- */
 function wire(host,code,k){const F_=()=>{const f=foes[0];return f?.net?f:null},sh_=id=>shots.find(s=>s.id==id),N3=v=>Array.isArray(v)&&v.length==3&&v.every(Number.isFinite),NX=x=>clamp(+x||0,-6,6);
   let hb=0,seen=performance.now(),seq=0,last=0,since=0,pend=null,nextT=0;awake_();
   const put=(c,m)=>{try{if(c?.open)c.send(m)}catch{}},hold=(why,msg)=>{const n=NET;n.hold=why;since=performance.now();stopIn();holdUI(msg)},free_=()=>{if(!NET.hold)return;NET.hold='';$('find').hidden=true;seen=performance.now()};
   const me_=NET={host,code,k,sc:[0,0],rn:0,again:0,them:0,over:0,done:0,hold:'',c:null,f:null,send:m=>put(NET.c,[m[0],m[1]??0,NET.rn]),
-    place(){const z=host?Z0:-Z0;me=Object.assign(mk('mage',0,z,host?0:PI),{K:{...KNOW.mage,hp:150},hp:150,max:150});view.mp=null;const f=mk('rival',0,-z,host?PI:0);f.net={q:[0,FL,-z],v:[0,0,0],y:f.yaw,a:0};foes=[f];S.lock=f;S.done=0;S.warn=null;S.walkin=1.1;S.foc=2;S.rd=2;NET.over=NET.tie=0;splash_(NET.sc[0]+NET.sc[1]?`${NET.sc[0]} : ${NET.sc[1]}`:KNOW.rival.n,'First to two')},
+    place(){const z=host?Z0:-Z0;me=Object.assign(mk('mage',z,host?0:PI),{K:{...KNOW.mage,hp:150},hp:150,max:150});view.mp=null;const f=mk('rival',-z,host?PI:0);f.net={q:[0,FL,-z],v:[0,0,0],y:f.yaw,a:0};foes=[f];S.lock=f;S.done=0;S.warn=null;S.walkin=1.1;S.foc=2;S.rd=2;NET.over=NET.tie=0;splash_(NET.sc[0]+NET.sc[1]?`${NET.sc[0]} : ${NET.sc[1]}`:KNOW.rival.n,'First to two')},
     tick(dt){if((hb-=dt)<0){hb=.045;const c=NET.f?.open?NET.f:NET.c;if((c?.dataChannel?.bufferedAmount||0)>6000)return;const r=v=>round(v*100)/100;put(c,['s',[me.q.map(r),me.v.map(r),r(me.yaw),round(me.hp),round(me.bal),me.open>0?1:0,S.guard>0?1:0,me.st=='down'?1:0,r(me.sh),me.wl?r(me.wl.hp):0],NET.rn,++seq])}},
     dead(){if(NET.over)return;NET.over=1;NET.sc[1]++;ev('d');say('Their round');round_()},
     // the thread broke: the score is kept, the guest rings again, and the host stays by the door
@@ -37,23 +36,22 @@ function wire(host,code,k){const F_=()=>{const f=foes[0];return f?.net?f:null},s
   const sync=()=>{free_();if(NET.done){ev('en',NET.sc);return}NET.rn++;put(NET.c,['go',[NET.sc[0],NET.sc[1],NET.k,OPT.name,OPT.look],NET.rn]);$('find').hidden=true;$('end').hidden=true;begin(2)};
   const round_=()=>{if(!host)return;clearTimeout(nextT);nextT=setTimeout(()=>{if(NET!==me_)return;if(NET.hold){NET.due=1;return}step_r()},2600)},step_r=()=>{NET.due=0;if(NET.sc[0]>1||NET.sc[1]>1){NET.done=1;ev('en',NET.sc);netEnd(NET.sc[0]>NET.sc[1])}else sync()};
   const tryAgain=()=>{if(host&&NET.again&&NET.them){NET.again=NET.them=NET.done=0;NET.sc=[0,0];sync()}};NET.rematch=()=>{NET.again=1;ev('m2');tryAgain()};
-  const live=()=>{const f=F_();return f&&f.hp>0&&!S.cin?f:null};
+  const live=()=>{const f=F_();return f&&f.hp>0?f:null};
   const H={hi(h){if(!host)return;const[v,nm,lk]=Array.isArray(h)?h:[h];if(v===VER)them_(nm,lk);if(v!==VER){ev('vr');return setTimeout(()=>me_===NET&&NET.lost('One of you has an older version. Both reload the page'),300)}if(NET.sc[0]>1||NET.sc[1]>1)NET.done=1;NET.due=0;clearTimeout(nextT);sync();if(NET.done&&phase!='end')netEnd(NET.sc[0]>NET.sc[1])},
     vr(){NET.lost('One of you has an older version. Both reload the page')},full(){NET.lost('That duel already has two')},by(){NET.lost(KNOW.rival.n+' has left')},p(){},
     go([a,b,t,nm,lk],rn){if(host)return;them_(nm,lk);NET.rn=rn;NET.sc=[+b||0,+a||0];NET.k=String(t);NET.done=NET.again=NET.them=0;seat({code,k:NET.k});free_();$('find').hidden=true;$('end').hidden=true;begin(2);setTimeout(quick,300)},
     en([a,b]){if(host)return;free_();NET.sc=[+b||0,+a||0];NET.done=1;if(phase!='end')netEnd(NET.sc[0]>NET.sc[1]);if(NET.again)ev('m2')},
     aw(){if(!NET.hold)hold('aw',KNOW.rival.n+' stepped away. The duel waits for them')},bk(){if(NET.hold=='aw'){free_();if(NET.due)step_r()}},
-    s([q,v,y,hp,bal,op,g,dn,sh,wh]){const f=F_();if(!f||!N3(q)||!N3(v))return;Object.assign(f.net,{q,v,y:+y||0,a:0});if(f.hp>0)f.hp=max(1,+hp||1);f.bal=+bal||0;f.open=op?1.2:0;f.sh=clamp(+sh||0,0,1);if(f.wl){if(!wh)f.wlx=(f.wlx||0)+1;else{f.wlx=0;f.wl.hp=wh}}if(!g&&f.guard>0&&f.pn=='guard'){act(f.u);f.pt=0}if(g&&!(f.guard>0)){pose(f,'guard',9,700);SND('shield',.5)}f.guard=g?1:0;if(dn&&f.pn!='down')pose(f,'down',.6,240,.8)},
+    s([q,v,y,hp,bal,op,g,dn,sh,wh]){const f=F_();if(!f||!N3(q)||!N3(v))return;Object.assign(f.net,{q,v,y:+y||0,a:0});if(f.hp>0)f.hp=max(1,+hp||1);f.bal=+bal||0;f.open=op?1.2:0;f.sh=clamp(+sh||0,0,1);if(f.wl){if(!wh)f.wlx=(f.wlx||0)+1;else{f.wlx=0;f.wl.hp=wh}}if(!g&&f.guard>0&&f.pn=='guard')act(f);if(g&&!(f.guard>0)){pose(f,'guard');SND('shield',.5)}f.guard=g?1:0;if(f.hp>0){if(dn&&!f.dn)pose(f,'land');if(!dn&&f.dn)pose(f,'rise')}f.dn=dn},
     t([n,x,id]){const f=live();if(f)tapBy(f,clamp(n|0,0,3),NX(x),String(id))},
-    c([k,x,id]){const f=live();if(!f||!Object.hasOwn(SPL,k))return;S.warn={k,t:0,w:k=='lance'?.42:.5,f};castBy(f,k,NX(x),String(id));if(k=='lance'&&f.bm)f.bm.x=me.q[0]},
-    hs([k,x,id]){const f=live();if(f&&Object.hasOwn(HEFT,k))letFly(f,k,NX(x),String(id))},lx(){const f=F_();if(f)dropArts(f)},
-    wc(){const f=live();if(f)castBy(f,'wall',0)},wl(x){const f=live();if(f&&f.wl)launchWall(f,NX(x))},wd(){const f=F_();if(f?.wl)dropWall(f)},
-    r([x,z]){const f=F_();if(!f)return;f.roll=.42;f.rd=[+x||0,0,+z||0];pose(f,'roll',.30,900,.8);sfx.whoosh(.6);dusty(W3(f.q),3,.4,2)},
-    x([id,how,p,v,n]){const s=sh_(id),f=F_();if(!s||!f)return;if(how=='ref'){if(!N3(p)||!N3(v))return;s.p=p;turnBack(s,f);s.F=0;s.v=v;s.sp=len(v);s.n=n|0;s.past=0;s.b=p.slice();bounce(s,f)}else{if(how=='blk'){f.shh=1;f.shd=[0,0,-sign(f.z0)];sfx.ward();if(s.sh){s.x=1;turned(s,f,[0,0,sign(f.z0)]);return}}if(how=='hit'){f.u.hurt=1;reel(f.u,V3([0,0,sign(f.z0)]),.8);combo();focus_(s.dmg*.016);if(s.sh){s.x=1;strike_(s,f,[0,0,sign(f.z0)],W3(s.F?chest(f):s.p));return}}endShot(s)}},
+    c([k,x,id]){const f=live();if(!f||!Object.hasOwn(SPL,k))return;S.warn={k,t:0,w:.5,f};castBy(f,k,NX(x),String(id));if(k=='lance'&&f.bm)f.bm.x=me.q[0]},
+        wc(){const f=live();if(f)castBy(f,'wall',0)},wl(x){const f=live();if(f&&f.wl)launchWall(f,NX(x))},wd(){const f=F_();if(f?.wl)dropWall(f)},
+    r([x,z]){const f=F_();if(!f)return;f.roll=.40;dashFx(f,norm([+x||0,0,+z||1e-3]))},
+    x([id,how,p,v,n]){const s=sh_(id),f=F_();if(!s||!f)return;if(how=='ref'){if(!N3(p)||!N3(v))return;s.x=0;s.p=p;turnBack(s,f);s.F=0;s.v=v;s.sp=len(v);s.n=n|0;s.past=0;s.b=p.slice();if(!shots.includes(s))shots.push(s);bounce(s,f)}else if(how=='blk'){if(!s.F)endShot(s,add(chest(f),[0,0,sgn(f)*.95]));s.x=1;held(s,f,[0,0,-sgn(f)])}else if(how=='hit'){f.hit=1;flinch(f,[0,0,-sgn(f)],.3);combo();focus_(s.dmg*.016);if(!s.F)endShot(s,add(chest(f),[0,0,sgn(f)*.25]));s.x=1;blow(s,f,[0,0,-sgn(f)])}else endShot(s)},
     cx([a,b]){const p=sh_(a),q=sh_(b);if(p&&q)clashShots(p,q)},
-    cs(){const f=F_();if(!f)return;for(const o of[me,f])if(!o.bm)o.bm={t:.42,ch:.42,d:1.25,x:other(o).q[0],on:1,tk:0,pw:1};S.cl={c:0,t:0,v:0};clashIn()},cl(v){if(S.cl)S.cl.c=clamp(-(+v||0),-1,1)},m(){if(S.cl){S.cl.v-=.085}},ce(w){if(S.cl||me.bm)clashEnd(w?0:1)},mi(){const f=F_();if(f&&me.bm){f.mir=1;mirrorOn(f,me)}},
-    h([d,k]){const f=F_();if(!f)return;if(d>=3)num(add(W3(chest(f)),[0,.8,0]),d|0,d>=16);f.u.hurt=1;if(k=='spear')pose(f,'yank',.55,520);else if(k=='sword')pose(f,'crush',.75,700);else if(k=='comet'||k=='slab'||k=='needle'||k=='clash')pose(f,'fly',.42,300)},
-    d(){const f=F_();if(!f)return;if(NET.over){if(me.hp<=0&&!NET.tie){NET.tie=1;NET.sc[1]--;say('Both down')}return}NET.over=1;NET.sc[0]++;say('Your round');f.hp=0;f.st='dead';f.t=0;f.tk=f.bm=f.stl=f.hv=null;f.v=[0,6,sign(f.z0)*4];pose(f,'air',.6,200);kick(1);sfx.slam(.8);burstS(W3(chest(f)),1.0,1);S.done=T;round_()},
+    cs(){const f=F_();if(!f)return;for(const o of[me,f])if(!o.bm)o.bm={t:.30,ch:.30,d:.95,x:other(o).q[0],on:1,tk:0,pw:1};S.cl={c:0,t:0,v:0};clashIn()},cl(v){if(S.cl)S.cl.c=clamp(-(+v||0),-1,1)},m(){if(S.cl){S.cl.v-=.085}},ce(w){if(S.cl||me.bm)clashEnd(w?0:1)},mi(){const f=F_();if(f&&me.bm){f.mir=1;mirrorOn(f,me)}},
+    h([d,k]){const f=F_();if(!f)return;if(d>=3)num(add(chest(f),[0,.7,0]),d|0,d>=16);f.hit=1;if(k=='well'||k=='arc'||k=='slab'||k=='clash')pose(f,'fly');else if(k!='lance')pose(f,'hit')},
+    d(){const f=F_();if(!f)return;if(NET.over){if(me.hp<=0&&!NET.tie){NET.tie=1;NET.sc[1]--;say('Both down')}return}NET.over=1;NET.sc[0]++;say('Your round');f.hp=0;f.st='dead';f.t=0;f.bm=null;f.v=[0,3,sign(f.z0)*4];pose(f,'dead');kick(1);sfx.slam(.8);impact(chest(f),[0,0,sign(f.z0)],cOf(me),2);S.done=T;after(.7,()=>me.hp>0&&S.done&&pose(me,'win'));round_()},
     m2(){NET.them=1;set($('et'),'Your rival wants another');tryAgain()}};
   const hear=c=>c.on('data',m=>{if(NET!==me_||c!==NET.c&&c!==NET.f||!Array.isArray(m)||!Object.hasOwn(H,m[0]))return;seen=performance.now();if(NET.hold=='re'&&m[0]!='hi'&&m[0]!='go'&&m[0]!='en')return;if(m[0]=='s'){if(!(m[3]>last))return;last=m[3]}if(!OUT.has(m[0])&&m[2]!==NET.rn)return;try{H[m[0]](m[1]??0,m[2])}catch(e){console.warn('net',m[0],e.message)}});
   return NET}
@@ -68,7 +66,7 @@ const hang=()=>{const n=NET,p=peer;if(n)n.send(['by']);NET=null;peer=null;lookin
 const quiet_=id=>{const o=self.__peer||{debug:0,config:ICE},p=id?new Peer(id,o):new Peer(o);let w=600;p.on('open',()=>{w=600});p.on('error',()=>{});p.on('disconnected',()=>{const t=()=>{if(p.gone||p.destroyed||!p.disconnected)return;try{p.reconnect()}catch{}w=min(w*1.7,6000);setTimeout(t,w)};setTimeout(t,w)});return p};
 const FAR='Could not reach the meeting place. Check your internet and try again';
 // a friend's wizard arrives as a name and twelve small numbers, and nothing else is believed
-const them_=(n,L)=>{KNOW.rival.n=okName(n)||'Rival';wear('rival',L)};
+const them_=(n,L)=>{KNOW.rival.n=okName(n)||'Rival';wear('rival',Array.isArray(L)?L:[])};
 const mkPeer=(id,ok,bad)=>{const st=seat();hang();if(st)seat(st);if(inClaude()){lobby('Online duels do not work inside Claude. Open your game page in the browser');const a=el('a','btn pri','Open the game page');a.href=SITE;a.target='_blank';a.rel='noopener';$('codes').prepend(a);return}
   if(typeof Peer=='undefined'||typeof RTCPeerConnection=='undefined')return lobby('This browser cannot do online duels');const p=peer=quiet_(id);let up=0;const tm=setTimeout(()=>{if(!up&&peer==p){hang();lobby(FAR)}},12000);
   p.on('open',()=>{if(up||peer!=p)return;up=1;clearTimeout(tm);ok(p)});p.on('error',e=>{if(peer!=p||NET)return;if(bad&&bad(e,p))return;if(up&&!p.destroyed)return;clearTimeout(tm);hang();lobby(FAR)})};

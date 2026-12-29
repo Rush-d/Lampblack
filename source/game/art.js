@@ -1,0 +1,50 @@
+/* =====================================================================
+   DRAWN BY HAND, IN CODE. The circles, the inlay in the floor, the sparks, the noise and the dancing light.
+   ===================================================================== */
+const cv_=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
+const TAU=PI*2;
+/* an alphabet nobody taught: strokes on a stem, eighteen letters */
+const GLY=['M0-1V1M0-1L.6-.5M0 .1L.6-.4','M-.5 1L0-1L.5 1M-.3 .2H.3','M0-1V1M-.5-.5L.5 .5','M-.4-1V1M.4-1V1M-.4 0L.4-.4','M0-1L.5-.4L0 .2L-.5-.4ZM0 .2V1','M0-1V1M-.5 1H.5M-.5-.3L0-1L.5-.3','M-.5-1L.5 1M.5-1L-.5 1M-.5 0H.5','M0-1V1M0 0A.5 .5 0 0 0 .5-.6','M-.5-.8H.5L-.5 .8H.5','M0-1V1M-.5-.6V.2M.5-.2V.6','M-.4 1V-.4A.4 .5 0 0 1 .4-.4V1','M0-1V.4M-.5 .1L0 1L.5 .1','M-.5-1L0-.3L.5-1M0-.3V1M-.4 .4H.4','M0-1A.5 .5 0 0 1 0 0A.5 .5 0 0 0 0 1','M-.5-1V0L.5 0V1M-.5 1L.5-1','M0-1V1M-.5-1H0M0 0H.5','M.4-1L-.4-.2L.4 .2L-.4 1','M-.5 0L0-.6L.5 0L0 .6ZM0-1V-.6M0 .6V1'].map(d=>new Path2D(d));
+const ringText=(g,r,n,s,seed,w)=>{const R=rng(seed);for(let i=0;i<n;i++){g.save();g.rotate(i/n*TAU);g.translate(0,-r);g.scale(s,s);g.lineWidth=w/s;g.stroke(GLY[R()*GLY.length|0]);g.restore()}};
+const ring=(g,r,w)=>{g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()},poly=(g,r,n,w,k=1,a0=0)=>{g.lineWidth=w;g.beginPath();for(let i=0;i<=n;i++){const a=a0+i*k/n*TAU-PI/2;i?g.lineTo(cos(a)*r,sin(a)*r):g.moveTo(cos(a)*r,sin(a)*r)}g.closePath();g.stroke()};
+const ticks=(g,r0,r1,n,w,skip=0)=>{g.lineWidth=w;for(let i=0;i<n;i++){if(skip&&i%skip==0)continue;const a=i/n*TAU;g.beginPath();g.moveTo(cos(a)*r0,sin(a)*r0);g.lineTo(cos(a)*r1,sin(a)*r1);g.stroke()}},dots=(g,r,n,s,a0=0)=>{for(let i=0;i<n;i++){const a=a0+i/n*TAU;g.beginPath();g.arc(cos(a)*r,sin(a)*r,s,0,TAU);g.fill()}},dia=(g,r,n,s,a0=0,k=1.8)=>{for(let i=0;i<n;i++){g.save();g.rotate(a0+i/n*TAU);g.translate(0,-r);g.beginPath();g.moveTo(0,-s*k);g.lineTo(s,0);g.lineTo(0,s*k);g.lineTo(-s,0);g.closePath();g.fill();g.restore()}};
+const petals=(g,r0,r1,n,b,w,a0=0)=>{g.lineWidth=w;for(let i=0;i<n;i++){g.save();g.rotate(a0+i/n*TAU);g.beginPath();g.moveTo(0,-r0);g.quadraticCurveTo(b,-(r0+r1)/2,0,-r1);g.quadraticCurveTo(-b,-(r0+r1)/2,0,-r0);g.stroke();g.restore()}},waves=(g,r,n,h,w)=>{g.lineWidth=w;g.beginPath();for(let i=0;i<=360;i++){const a=i/360*TAU,q=r+h*sin(a*n);i?g.lineTo(cos(a)*q,sin(a)*q):g.moveTo(q,0)}g.stroke()};
+/* four of them: the lantern (the beam), the shoal, the breaker, the well. Bands meet at r=.37 and r=.685 so each can turn alone */
+const DESIGN=[g=>{ring(g,.965,.020);ring(g,.90,.007);ringText(g,.815,28,.036,3,.0115);ring(g,.735,.007);ticks(g,.735,.70,72,.005);dia(g,.965,8,.030);
+  petals(g,.42,.655,12,.085,.0085);petals(g,.42,.60,12,.045,.006,TAU/24);ring(g,.665,.012);dots(g,.625,12,.0105,TAU/24);ring(g,.395,.010);
+  ring(g,.345,.012);poly(g,.33,8,.007,3);ring(g,.150,.010);ticks(g,.165,.22,16,.007);dots(g,0,1,.055);ring(g,.090,.006)},
+ g=>{ring(g,.965,.010);ring(g,.925,.018);for(let i=0;i<18;i++){g.save();g.rotate(i/18*TAU);g.translate(0,-.81);g.lineWidth=.0085;g.beginPath();g.moveTo(-.10,0);g.quadraticCurveTo(-.01,-.062,.062,0);g.quadraticCurveTo(-.01,.062,-.10,0);g.moveTo(.062,0);g.lineTo(.10,-.035);g.moveTo(.062,0);g.lineTo(.10,.035);g.stroke();g.beginPath();g.arc(-.055,-.006,.009,0,TAU);g.fill();g.restore()}ring(g,.71,.008);
+  waves(g,.645,24,.018,.008);ring(g,.60,.007);poly(g,.60,6,.009,2);poly(g,.60,6,.009,2,TAU/12);ringText(g,.525,12,.030,9,.010);ring(g,.40,.012);
+  ring(g,.345,.008);petals(g,.10,.33,6,.10,.010);dots(g,.27,6,.013,TAU/12);ring(g,.075,.012);dots(g,0,1,.030)},
+ g=>{ring(g,.965,.022);ring(g,.735,.009);for(let i=0;i<24;i++){g.save();g.rotate(i/24*TAU);g.lineWidth=.010;g.beginPath();g.moveTo(-.105,-.745);g.quadraticCurveTo(-.02,-.99,.075,-.90);g.quadraticCurveTo(.02,-.90,.015,-.845);g.stroke();g.restore()}
+  ring(g,.665,.007);ringText(g,.60,20,.034,21,.0115);ring(g,.535,.007);poly(g,.525,5,.010,2);ring(g,.415,.007);dia(g,.665,5,.024,TAU/10);
+  ring(g,.345,.012);waves(g,.265,9,.035,.010);waves(g,.185,9,.028,.008);ring(g,.105,.010);dots(g,0,1,.040)},
+ g=>{ring(g,.965,.012);ring(g,.93,.006);poly(g,.93,12,.008,5);ring(g,.72,.010);dots(g,.825,12,.017,TAU/24);ticks(g,.93,.965,96,.004);
+  ring(g,.665,.007);for(let i=0;i<6;i++){g.save();g.rotate(i/6*TAU);g.lineWidth=.011;g.beginPath();for(let k=0;k<=40;k++){const t=k/40*2.4*PI,r=.085*(1-k/44);const x=cos(t)*r,y=-.53+sin(t)*r;k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.restore()}ringText(g,.53,6,.040,33,.013);g.save();g.restore();ring(g,.41,.012);
+  ring(g,.345,.007);poly(g,.335,3,.011);poly(g,.335,3,.011,1,PI/3);ring(g,.165,.010);petals(g,.02,.155,4,.05,.009)}];
+const pen=(g,cx,cy,s)=>{g.save();g.translate(cx,cy);g.scale(s,s);g.strokeStyle=g.fillStyle='#fff';g.lineCap='round';g.lineJoin='round'};
+function artCircles(){const[c,g]=cv_(1024);g.fillStyle='#000';g.fillRect(0,0,1024,1024);DESIGN.forEach((f,i)=>{pen(g,256+(i%2)*512,256+(i>>1)*512,250);f(g);g.restore()});return c}
+/* brass let into the stone: the great wheel in the floor, and a frieze round each table */
+function artInlay(){const[c,g]=cv_(2048,1024);g.fillStyle='#000';g.fillRect(0,0,2048,1024);pen(g,512,512,500);
+  ring(g,.97,.016);ring(g,.94,.005);ringText(g,.875,36,.034,51,.011);ring(g,.81,.012);for(let i=0;i<16;i++){g.save();g.rotate(i/16*TAU);g.beginPath();const L=i%4==0?.80:i%2?.52:.66,b=i%4==0?.050:.030;g.moveTo(0,-L);g.lineTo(b,-.30);g.lineTo(0,-.24);g.closePath();g.fill();g.lineWidth=.005;g.beginPath();g.moveTo(0,-L);g.lineTo(-b,-.30);g.lineTo(0,-.24);g.stroke();g.restore()}ring(g,.24,.010);ring(g,.20,.022);waves(g,.70,32,.018,.006);petals(g,.02,.18,8,.05,.007);g.restore();
+  g.save();g.translate(1536,512);g.strokeStyle=g.fillStyle='#fff';const X=1024/9.7,Y=1024/4.5;g.scale(X,Y);const box=(a,b,w)=>{g.save();g.lineWidth=w;g.strokeRect(-a,-b,a*2,b*2);g.restore()};box(4.62,2.02,.045);box(4.50,1.90,.016);box(4.02,1.42,.022);for(let i=-8;i<=8;i++)for(const s of[-1,1]){g.save();g.translate(i*.5,s*1.66);g.scale(.105,.105);g.lineWidth=.32;g.stroke(GLY[(i*7+s*3+90)%GLY.length]);g.restore()}for(let i=-2;i<=2;i++)for(const s of[-1,1]){g.save();g.translate(s*4.26,i*.62);g.scale(.105,.105);g.lineWidth=.32;g.stroke(GLY[(i*5+s*4+60)%GLY.length]);g.restore()}g.scale(1.22,1.22);ring(g,.98,.020);ring(g,.80,.010);poly(g,.80,8,.012,3);ring(g,.28,.014);dia(g,.89,16,.028);petals(g,.04,.26,8,.05,.012);g.restore();return c}
+/* sixteen small pictures. Red is the shape, green is the order in which it burns away */
+function artBits(noise){const S=256,[c,g]=cv_(1024);const im=g.createImageData(1024,1024),D=im.data,N=(x,y,s,k)=>noise[((((y*s+k*97)|0)&255)*256+(((x*s+k*53)|0)&255))*4+(k%3)]/255;
+  const cell=(i,f)=>{for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=(x+.5)/S*2-1,v=1-(y+.5)/S*2,r=hypot(u,v),e=ss(1,.90,max(abs(u),abs(v))),[a,b]=f(u,v,r,Math.atan2(v,u),x,y),o=(((i>>2)*S+(S-1-y))*1024+(i&3)*S+x)*4;D[o]=clamp(a*e,0,1)*255;D[o+1]=clamp(b,0,1)*255;D[o+2]=0;D[o+3]=255}};
+  const nz=(x,y,k)=>N(x,y,1,k)*.6+N(x,y,2.3,k+1)*.4;
+  cell(0,(u,v,r)=>[exp(-r*r*5)*(1-r)+exp(-r*r*60)*.6,.5]);
+  cell(1,(u,v)=>{const w=.42*pow(max(0,1-abs(v)),.6)*(v>0?1:.75+.25*v);return[exp(-pow(u/max(.02,w*.55),2))*pow(max(0,1-abs(v)),.35),.5]});
+  cell(2,(u,v,r)=>[max(exp(-abs(u)*16)*exp(-abs(v)*3),exp(-abs(v)*16)*exp(-abs(u)*3))*(1-r*.9)+exp(-r*r*40)*.8,.5]);
+  cell(3,(u,v,r)=>{const e=exp(-pow((r-.72)*16,2))*(.45+.55*ss(-.6,.8,v*.7-u*.5)),h=exp(-pow(hypot(u+.28,v-.34)*7,2)),k=exp(-pow(hypot(u-.30,v+.36)*9,2))*.4;return[e+h+k+ss(.74,.3,r)*.05,.5]});
+  for(const[i,k]of[[4,1],[5,5]])cell(i,(u,v,r,a,x,y)=>{const n=nz(x,y,k);const q=r+(n-.5)*.75;return[ss(.92,.15,q)*(.55+.45*n),n]});
+  cell(6,(u,v,r,a,x,y)=>{const n=nz(x*.8,y*.8,3),s=sin(a*1+r*7);const w=exp(-pow((s-.1+(n-.5)*.9)*2.0,2))*ss(1,.4,r)*ss(.02,.3,r);return[w,n]});
+  cell(7,(u,v)=>{const d=abs(u)*1.9+abs(v)*.95;return[ss(.82,.76,d)*(u*.5+v*.3>0?1:.55),.5]});
+  for(let i=0;i<4;i++)cell(8+i,()=>[0,.5]);
+  cell(12,(u,v,r)=>[exp(-pow((r-.8)*22,2)),.5]);
+  cell(13,(u,v,r)=>{const w=.30*sqrt(max(0,(v+.9)*(1-v)))*(v<0?1.25:1-v*.6);return[ss(w,w*.55,abs(u))*ss(-.9,-.6,v),.5]});
+  cell(14,(u,v,r,a,x,y)=>{const n=nz(x,y*.6,4);const t=(v+1)/2,w=.62*pow(max(0,t+.04),.55)*pow(max(0,1-t),.75)*1.7;return[ss(w,w*.35,abs(u+(n-.5)*.7*t))*(.6+.6*n),1-t*.7*(.4+n)]});
+  cell(15,(u,v,r,a)=>[pow(abs(cos(a*3)),24)*exp(-r*3)*(1-r)+exp(-r*r*30),.5]);
+  g.putImageData(im,0,0);g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){g.save();g.translate(i*S+128,2*S+128);g.scale(74,-74);g.strokeStyle='#f00';g.lineWidth=.20;g.lineCap='round';g.stroke(GLY[[0,4,13,17][i]]);g.restore()}return c}
+/* four seamless noises in one picture, and the net of light that water throws */
+function artNoise(){const n=256,o=new Uint8Array(n*n*4),r=rng(7);const lat=(k)=>{const a=new Float32Array(k*k);for(let i=0;i<a.length;i++)a[i]=r();return a};for(let c=0;c<4;c++){const f=new Float32Array(n*n);let A=1,W=0;for(let k=[4,8,4,16][c];k<=128;k*=2){const L=lat(k);for(let y=0;y<n;y++){const v=y/n*k,j=v|0,a=v-j,s=a*a*(3-2*a),j0=(j%k)*k,j1=((j+1)%k)*k;for(let x=0;x<n;x++){const u=x/n*k,i=u|0,b=u-i,t=b*b*(3-2*b),i1=(i+1)%k;f[y*n+x]+=A*mix(mix(L[j0+i],L[j0+i1],t),mix(L[j1+i],L[j1+i1],t),s)}}W+=A;A*=.55}let lo=9,hi=-9;for(const v of f){lo=min(lo,v);hi=max(hi,v)}for(let i=0;i<n*n;i++)o[i*4+c]=clamp((f[i]-lo)/(hi-lo),0,1)*255}return o}
+function artCaus(){const n=256,o=new Uint8Array(n*n*4),r=rng(12),pt=k=>Array.from({length:k*k},()=>[r(),r()]);const w=(k,P,u,v)=>{const x=u*k,y=v*k,i=floor(x),j=floor(y);let a=9,b=9;for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const c=P[md(j+q,k)*k+md(i+p,k)],d=hypot(i+p+c[0]-x,j+q+c[1]-y);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a};const A=pt(6),B=pt(11);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n,du=.02*sin(v*TAU*3),dv=.02*sin(u*TAU*2+1);const a=exp(-w(6,A,md(u+du,1),md(v+dv,1))*6.5),b=exp(-w(11,B,md(u+dv,1),md(v+du,1))*6.5);const q=clamp(a*.80+b*.30,0,1)*255;const i=(y*n+x)*4;o[i]=o[i+1]=o[i+2]=q;o[i+3]=255}return o}
